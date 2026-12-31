@@ -118,16 +118,16 @@ body.v .gauge{display:none}
 body.v .hud h2,body.v .desc,body.v .d-bot h3{font-size:calc(11px * var(--u))}
 body.v .desc.en{font-size:calc(9.5px * var(--u))}
 body.v .brand{font-size:calc(13.2px * var(--u))}
-/* PC：下のボタンは出さず、案件数のゲージを見出しの右に置く */
+/* PC：下のボタンは出さない。上下の案件はぼかさない */
 body.v.pc .hud h2,body.v.pc .desc{font-size:calc(12px * var(--u))}
 body.v.pc .desc.en{font-size:calc(10.5px * var(--u))}
 body.v.pc .brand{font-size:calc(15.4px * var(--u))}
 body.v.pc .tabs{display:none}
-body.v.pc .gauge{display:flex;left:calc(50% + var(--w) * .1);width:calc(var(--w) * .4);transform:none;bottom:auto;top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) + var(--h) / 2 + 7px * var(--u))}
-body.v.pc .stage-wrap{-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 40px),rgba(0,0,0,.6));mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 40px),rgba(0,0,0,.6))}
+body.v.pc .count{font-size:calc(12px * var(--u))}
+body.v.pc .stage-wrap{-webkit-mask-image:none;mask-image:none}
 body.v.pc .d-in{padding-bottom:clamp(72px,10vw,120px)}
-body.v:not(.pc) .count{display:block;position:absolute;right:-10px;top:-12px;padding:12px 10px;font-size:calc(11px * var(--u));line-height:1.6;pointer-events:auto;letter-spacing:.04em;color:#f4f4f1;font-variant-numeric:tabular-nums}
-body.v:not(.pc) .hud h2{padding-right:calc(64px * var(--u))}
+body.v .count{display:block;position:absolute;right:-10px;top:-12px;padding:12px 10px;font-size:calc(11px * var(--u));line-height:1.6;pointer-events:auto;cursor:pointer;letter-spacing:.04em;color:#f4f4f1;font-variant-numeric:tabular-nums}
+body.v .hud h2{padding-right:calc(64px * var(--u))}
 @media (max-width:860px){body:not(.v) .hud h2,body:not(.v) .desc{font-size:11px}body:not(.v) .desc.en{font-size:9.5px}body:not(.v) .brand{font-size:13.2px}}
 body.v:not(.loading) .hud{transition:none}
 
@@ -150,6 +150,7 @@ body.v:not(.loading) .hud{transition:none}
 .d-gal video{cursor:pointer}
 @media (max-width:860px){.d-in h2{font-size:calc(13px * var(--u))}.d-body{font-size:calc(11px * var(--u))}}
 body.det .head{background:linear-gradient(#0a0a0a 55%,rgba(10,10,10,0))}
+@media (min-width:1240px){body.det .head{background:none;pointer-events:none}body.det .head>*{pointer-events:auto}}
 body.det .burger i:first-child{transform:rotate(45deg)}
 body.det .burger i:last-child{transform:rotate(-45deg)}
 
