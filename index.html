@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>高久保デザイン事務所（プレビュー）</title>
+<meta name="description" content="高久保デザイン事務所 トップページ改善案の確認用プレビューです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#35d406;            /* 事務所の緑 */
+  --bg:#050505;
+  --fg:#f3f3f0;
+  --mute:#8d8d88;
+  --line:rgba(255,255,255,.12);
+  --w:600px; --h:424px; --R:1500px; --P:1500px;
+  --head:64px; --foot:36px; --marq:38px; --hud:104px;
+  --pad:clamp(18px,4vw,56px);
+  --sans:"Inter","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--g);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 背景：選択中の実績をぼかして敷く ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.bg i{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(46px) grayscale(1) brightness(.34);opacity:0;transition:opacity 1s ease}
+.bg i.on{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,5,0) 0%,rgba(5,5,5,.55) 62%,rgba(5,5,5,.92) 100%)}
+
+/* ---------- ヘッダー ---------- */
+.head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
+.brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
+.brand small{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mute);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px);font-size:12.5px;letter-spacing:.06em}
+.nav a,.nav button{opacity:.86;transition:opacity .2s,color .2s}
+.nav a:hover,.nav button:hover{opacity:1;color:var(--g)}
+.nav .talk{border-bottom:1px solid currentColor;padding-bottom:2px}
+.nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px;opacity:1}
+.nav .cta:hover{color:#04130a;filter:brightness(1.1)}
+.menu-btn{display:none}
+@media (max-width:860px){
+  .nav .d{display:none}
+  .menu-btn{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em}
+  .brand small{display:none}
+}
+
+/* ---------- 3Dリング ---------- */
+.stage-wrap{position:fixed;inset:var(--head) 0 calc(var(--foot) + var(--marq) + var(--hud)) 0;z-index:10;transition:transform 1.3s var(--ease),opacity 1s ease}
+body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
+.stage{position:absolute;inset:0;display:grid;place-items:center;perspective:var(--P);touch-action:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+.ring{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translateZ(calc(var(--R) * -1))}
+.card{position:absolute;inset:0;display:block;overflow:hidden;background:#101010;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;cursor:pointer}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.5);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.card img.ok{opacity:1}
+.card video.ok{opacity:1}
+.card.act img,.card.act video{filter:none}
+.card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
+.frame{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute}
+.frame::before{left:-100vw;right:-100vw;top:0;bottom:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.frame::after{top:-100vh;bottom:-100vh;left:0;right:0;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.frame b{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff}
+.frame b:nth-child(1){left:-3px;top:-3px}.frame b:nth-child(2){right:-3px;top:-3px}.frame b:nth-child(3){left:-3px;bottom:-3px}.frame b:nth-child(4){right:-3px;bottom:-3px}
+
+/* ---------- 選択中の実績の情報 ---------- */
+.hud{position:fixed;left:50%;top:calc(var(--head) + (100vh - var(--head) - var(--foot) - var(--marq) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
+body.loading .hud,body.loading .marq,body.loading .foot{opacity:0}
+.hud-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.hud h2{font-size:16px;font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.count em{font-style:normal;color:var(--fg)}
+.count i{display:block;width:20px;height:9px;background:var(--g)}
+.view{justify-self:end;white-space:nowrap;opacity:.9}
+.view:hover{color:var(--g)}
+.hud p{margin-top:9px;font-size:12px;line-height:1.6;color:#b9b9b4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hud .tags{margin-top:7px;color:var(--mute);font-family:var(--mono);font-size:10px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .swap{animation:hudin .5s var(--ease)}
+@keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 取引先の流れる帯・フッター ---------- */
+.marq{position:fixed;left:0;right:0;bottom:var(--foot);height:var(--marq);z-index:20;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;color:#8f8f8a;transition:opacity .8s ease .4s}
+.marq div{display:flex;white-space:nowrap;will-change:transform}
+.marq span{padding:0 22px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em}
+.marq span::after{content:"✳";margin-left:44px;color:#4a4a47}
+.foot{position:fixed;left:0;right:0;bottom:0;height:var(--foot);z-index:20;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;color:#7c7c77;font-size:10.5px;letter-spacing:.1em;transition:opacity .8s ease .5s}
+.foot .hint{font-family:var(--mono);letter-spacing:.14em}
+@media (max-width:860px){.foot .hint,.foot .copy{display:none}.foot{justify-content:center}}
+
+/* ---------- 全画面ビュー ---------- */
+.detail{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,0);transition:background .6s ease,backdrop-filter .6s ease}
+.detail[hidden]{display:none}
+.detail.on{background:rgba(5,5,5,.78);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.media{position:absolute;overflow:hidden;background:#0c0c0c;transform-origin:0 0;transition:transform .72s var(--ease);cursor:pointer}
+.media .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .65s ease}
+.media .slide.on{opacity:1}
+.media .slide.now{transition:none}
+.media.swap{animation:swap .52s ease}
+@keyframes swap{
+  0%,100%{filter:none;transform:none}
+  45%,55%{filter:blur(12px) brightness(1.5) saturate(1.7) drop-shadow(10px 0 0 rgba(255,0,70,.55)) drop-shadow(-10px 0 0 rgba(0,210,255,.55));transform:scale(1.03) skewX(-2deg)}
+}
+.d-ui{opacity:0;transition:opacity .5s ease}
+.detail.on .d-ui{opacity:1;transition-delay:.35s}
+.d-top{position:absolute;left:var(--pad);right:var(--pad);top:calc(var(--head) + 6px);display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px}
+.d-top button{text-align:left;line-height:1.9}
+.d-top button:hover{color:var(--g)}
+.d-top small{display:block;color:var(--mute);font:inherit;max-width:26ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-top .next{text-align:right;justify-self:end}
+.d-top .next small{margin-left:auto}
+.d-bot{position:absolute;left:var(--pad);right:var(--pad);bottom:22px}
+.d-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:14px}
+.d-meta .k{color:var(--mute);margin-bottom:8px}
+.d-meta h3{font-size:clamp(19px,2.6vw,34px);font-weight:700;letter-spacing:.03em;line-height:1.35}
+.d-meta p{margin-top:6px;font-size:12.5px;color:#b9b9b4;line-height:1.6;max-width:60ch}
+.d-links{display:flex;flex-direction:column;align-items:flex-end;gap:8px;white-space:nowrap}
+.d-links a{border-bottom:1px solid var(--line);padding-bottom:3px}
+.d-links a:hover{color:var(--g);border-color:var(--g)}
+.segs{display:flex;gap:6px}
+.segs button{flex:1;height:14px;position:relative}
+.segs button::before,.segs button i{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.2)}
+.segs button i{background:var(--g);transform:scaleX(0);transform-origin:0 50%}
+.segs button.done i{transform:scaleX(1)}
+.segs button.run i{animation:fill 5s linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+@media (max-width:860px){
+  .d-meta{flex-direction:column;align-items:flex-start;gap:12px}
+  .d-links{flex-direction:row;align-items:flex-start;gap:18px}
+  .d-top small{max-width:13ch}
+}
+
+/* ---------- 実績一覧（メニュー兼用） ---------- */
+.index{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.95);overflow:auto;padding:calc(var(--head) + 18px) var(--pad) 40px;opacity:0;transition:opacity .35s ease}
+.index[hidden]{display:none}
+.index.on{opacity:1}
+.index-in{max-width:980px;margin:0 auto}
+.index-top{display:flex;justify-content:space-between;align-items:center;color:var(--mute);margin-bottom:10px}
+.index-top button:hover{color:var(--g)}
+.index ol{list-style:none;border-top:1px solid var(--line)}
+.index li button{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;text-align:left;padding:13px 2px;border-bottom:1px solid var(--line);transition:color .2s,padding .3s var(--ease)}
+.index li button:hover{color:var(--g);padding-left:12px}
+.index li .n{color:var(--mute)}
+.index li .t{font-size:14.5px;letter-spacing:.03em;line-height:1.5}
+.index li .g{color:var(--mute);font-family:var(--mono);font-size:10px;letter-spacing:.06em;white-space:nowrap}
+.index nav{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:30px;font-size:13px;letter-spacing:.06em}
+.index nav a:hover{color:var(--g)}
+.index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px}
+@media (max-width:860px){.index li button{grid-template-columns:34px 1fr}.index li .g{grid-column:2}}
+
+/* ---------- オープニング ---------- */
+.intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .9s ease,visibility 0s linear .9s}
+.intro.out{opacity:0;visibility:hidden;pointer-events:none}
+.intro-c{text-align:center}
+.intro h1{font-size:clamp(20px,3.4vw,40px);font-weight:500;letter-spacing:.2em;color:var(--g);animation:glow 1.6s ease both}
+.intro p{margin-top:18px;font-size:12px;letter-spacing:.14em;color:#a5a5a0;animation:glow 1.6s ease .25s both}
+.intro .load{position:absolute;left:0;right:0;bottom:34px;text-align:center;color:#c9c9c4}
+@keyframes glow{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+</style>
+</head>
+<body class="loading">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="mb" x="-10%" y="-5%" width="120%" height="110%"><feGaussianBlur id="mbk" in="SourceGraphic" stdDeviation="0 0"/></filter>
+</svg>
+
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
+
+<header class="head">
+  <a class="brand" href="./">高久保デザイン事務所<small>PREVIEW</small></a>
+  <nav class="nav" aria-label="サイト内メニュー">
+    <a class="d" href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
+    <button class="d" type="button" data-open-index>実績</button>
+    <a class="d" href="https://takakubomasahiro.com/faq/">よくあるご質問</a>
+    <a class="d talk" href="https://takakubomasahiro.com/#talk">まずは話す</a>
+    <a class="cta" href="https://takakubomasahiro.com/contact/">相談する</a>
+    <button class="menu-btn" type="button" data-open-index>MENU</button>
+  </nav>
+</header>
+
+<main>
+  <h1 class="sr">高久保デザイン事務所 実績</h1>
+  <div class="stage-wrap">
+    <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+    <div class="frame" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+  </div>
+
+  <section class="hud" aria-live="polite">
+    <div class="hud-row">
+      <h2 id="hTitle"></h2>
+      <div class="count mono"><em id="hNum">01</em><i></i><span id="hTot">17</span></div>
+      <button class="view mono" type="button" id="hView">VIEW [ + ]</button>
+    </div>
+    <p id="hDesc"></p>
+    <div class="tags" id="hTags"></div>
+  </section>
+</main>
+
+<div class="marq" aria-hidden="true"><div id="marq"></div></div>
+
+<footer class="foot">
+  <span>お見積り無料 ・ 修正回数無制限 ・ 全額返金保証</span>
+  <span class="hint">SCROLL / DRAG / ← →</span>
+  <span class="copy">© 2026 takakubomasahiro</span>
+</footer>
+
+<!-- 全画面ビュー -->
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="実績の詳細">
+  <div class="media" id="media"></div>
+  <div class="d-ui d-top mono">
+    <button type="button" id="dPrev">PREVIOUS [ ← ]<small id="dPrevT"></small></button>
+    <button type="button" id="dClose">× CLOSE [ ESC ]</button>
+    <button type="button" class="next" id="dNext">NEXT [ → ]<small id="dNextT"></small></button>
+  </div>
+  <div class="d-ui d-bot">
+    <div class="d-meta">
+      <div>
+        <div class="k mono" id="dKick"></div>
+        <h3 id="dTitle"></h3>
+        <p id="dDesc"></p>
+      </div>
+      <div class="d-links mono" id="dLinks"></div>
+    </div>
+    <div class="segs" id="segs"></div>
+  </div>
+</div>
+
+<!-- 実績一覧（スマホではメニュー兼用） -->
+<div class="index" id="index" hidden role="dialog" aria-modal="true" aria-label="実績一覧">
+  <div class="index-in">
+    <div class="index-top mono"><span>WORK [ 017 ]</span><button type="button" id="iClose">× CLOSE [ ESC ]</button></div>
+    <ol id="iList"></ol>
+    <nav aria-label="メニュー">
+      <a href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
+      <a href="https://takakubomasahiro.com/faq/">よくあるご質問</a>
+      <a href="https://takakubomasahiro.com/#talk">まずは話す</a>
+      <a class="cta" href="https://takakubomasahiro.com/contact/">相談する</a>
+    </nav>
+  </div>
+</div>
+
+<!-- オープニング -->
+<div class="intro" id="intro">
+  <div class="intro-c">
+    <h1 aria-hidden="true">高久保デザイン事務所</h1>
+    <p>ブランディングを軸に、ロゴ・パッケージから Web・EC まで。</p>
+  </div>
+  <div class="load mono">WORK [ <span id="load">000</span> ]</div>
+</div>
+
+<script>
+/* ============================================================
+   実績データ：いまの本番サイト（takakubomasahiro.com）の画像・動画をそのまま参照しています。
+   i = 画像 / v = ループ動画（p はその静止画）
+   ============================================================ */
+const BASE = 'https://takakubomasahiro.com';
+const A = '/_astro/';
+const W = [
+  { s:'samansa', n:'SAMANSA 公式グッズ', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
+    m:[{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
+  { s:'jittaikengata', n:'実体験型ストア', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
+    m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
+  { s:'inoli', n:'inOli', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
+    m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
+  { s:'blacktag', n:'BLACKTAG', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
+    m:[{i:A+'00.KcU6Opse_Z1RWaTx.webp'},{v:'/works/blacktag/loop-01.mp4',p:A+'video-01.nXJtJDYU.webp'},{i:A+'01.C7zRINYK_1B8uhI.webp'},{i:A+'02.B6DUlluu_C6aUq.webp'},{i:A+'05.DudO4XUT_Z1phw6e.webp'}] },
+  { s:'20cinema', n:'20分シネマ', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
+    m:[{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
+  { s:'root-c', n:'root C', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
+    m:[{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
+  { s:'ga-technologies', n:'GA technologies', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
+    m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
+  { s:'ishikawa-kazuya', n:'いしかわかずや', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
+    m:[{i:A+'00.MlFn98Hv_cTM3p.webp'},{i:A+'03.DVbPsntI_Z16Fn2h.webp'},{v:'/works/ishikawa-kazuya/02.mp4',p:A+'video-01.1MahEDax.webp'},{i:A+'02.CIW0ghxQ_IGEnr.webp'},{i:A+'04.B1wNt2HI_Z10qr5r.webp'}] },
+  { s:'b-melo', n:'B MELO', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
+    m:[{i:A+'00.DPYGvC5a_ZxlCxP.webp'},{i:A+'01.COuGo2S0_2ne5Ym.webp'},{i:A+'02.vbp6iGDT_20oDVL.webp'},{i:A+'strip-03.NYE0I2EU_Z1RKfVg.webp'}] },
+  { s:'business-leather-factory', n:'ビジネスレザーファクトリー', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
+    m:[{i:A+'00.BgIER83e_G2vj.webp'},{i:A+'01.D5hOIjgA_SgRm0.webp'},{i:A+'02.Cp182gpn_bFJub.webp'},{i:A+'03.DVy9cC_-_fc9QC.webp'}] },
+  { s:'meet-tree', n:'meet tree', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
+    m:[{i:A+'00.BT79EsUO_ZvjE2Y.webp'},{i:A+'01.CaJfHnk1_1QqwTg.webp'},{i:A+'02.Cs2QHTM0_2v5O0j.webp'},{i:A+'03.BPi4C3p9_Zzd05T.webp'}] },
+  { s:'inoue-olive', n:'井上オリーブ柑橘研究所', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
+    m:[{i:A+'00.BlD6KU5E_Z4yHdV.webp'},{i:A+'01.tiTrjdYX_Z1qCfSe.webp'},{i:A+'02.CqSZbTur_ZnMVkj.webp'},{i:A+'03.Bie-mpGH_brphP.webp'}] },
+  { s:'aooo', n:'Aóoo', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
+    m:[{i:A+'00.UdRMVoI7_ZpqRq4.webp'},{i:A+'01.DG11C7U1_Z1kARXu.webp'},{i:A+'02.rHgoAF99_20Yfna.webp'},{i:A+'03.CE47WUdG_Z1d2B9a.webp'}] },
+  { s:'dr-curecell', n:'Dr.CureCell', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
+    m:[{i:A+'00.NPbd7DWA_eq0hr.webp'},{i:A+'01.DNJeSYuM_Z1HYlnz.webp'},{i:A+'02.C9qDR9YE_ZcCCDs.webp'},{i:A+'03.D1IOlvgf_2sJNVR.webp'}] },
+  { s:'jushin', n:'住新コーポレーション', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
+    m:[{i:A+'00.BdSOmwh1_ZH5Eio.webp'},{i:A+'02.DeEXrDKN_23gpLr.webp'},{i:A+'04.C9SJ6c3C_Z29OPsL.webp'},{i:A+'05.CwDppDwp_Z1flswA.webp'},{i:A+'07.BsuESW6J_1r48Oz.webp'}] },
+  { s:'mgg', n:'MGG', d:'アパレルブランド「MGG」', t:['ロゴ'],
+    m:[{i:A+'00.D2bllxyW_SIeTC.webp'},{i:A+'01.B3h38bxe_Z2qFWyq.webp'},{i:A+'02.GEXeeQ-r_Z1RoMUl.webp'},{i:A+'03.CPu198wa_QE6sC.webp'},{i:A+'04.Ck2LgBqj_2xc0K.webp'}] },
+  { s:'okinawa-massaman', n:'オキナワマッサマンカレー', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
+    m:[{i:A+'00.ClJjAZqN_wmhPC.webp'},{i:A+'02.1USBlbSh_ZtnFCa.webp'},{i:A+'03.YEMaso_3_2edMJk.webp'},{i:A+'04.CJ5OR7Cv_1o7Wk8.webp'}] },
+];
+
+/* ---------- 基本 ---------- */
+const N = W.length, RATIO = 1000 / 706, ANG = 28;          // ANG = 隣り合うカードの角度
+const $ = id => document.getElementById(id);
+const mod = (a, n) => ((a % n) + n) % n;
+const pad2 = n => String(n).padStart(2, '0');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
+const coverOf = w => BASE + w.m[0].i;
+let cw = 600, R = 1500;
+let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
+let mode = 'intro';   // intro | ring | detail | index
+
+/* ---------- カードを並べる ---------- */
+const cards = W.map((w, i) => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'card'; el.dataset.i = i;
+  el.setAttribute('aria-label', w.d);
+  const ph = document.createElement('span'); ph.className = 'ph'; ph.textContent = w.n;
+  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.draggable = false;
+  img.onload = () => { img.classList.add('ok'); ph.remove(); };
+  el.append(ph, img); ring.appendChild(el);
+  return { el, img, hid: null, vid: null };
+});
+function loadCover(i) { const c = cards[i]; if (!c.img.src) c.img.src = coverOf(W[i]); }
+
+function size() {
+  const vw = innerWidth, vh = innerHeight, cs = getComputedStyle(document.documentElement);
+  const px = v => parseFloat(cs.getPropertyValue(v));
+  const availH = vh - px('--head') - px('--foot') - px('--marq') - px('--hud') - (vw < 860 ? 28 : 44);
+  cw = Math.max(220, Math.min(vw * (vw < 860 ? .84 : .54), availH * RATIO));
+  R = (cw * 1.12) / (2 * Math.sin(ANG * Math.PI / 360));
+  const st = document.documentElement.style;
+  st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
+  st.setProperty('--R', R + 'px'); st.setProperty('--P', cw * 2.4 + 'px');
+  dirty = true;
+  if (mode === 'detail') placeMedia();
+}
+addEventListener('resize', size);
+
+/* ---------- 毎フレームの描画 ---------- */
+function layout() {
+  for (let i = 0; i < N; i++) {
+    const c = cards[i];
+    let rel = mod(i - pos + N / 2, N) - N / 2;
+    const a = Math.abs(rel);
+    const hide = a > 3.3 || i === hiddenIdx;
+    if (hide) { if (c.hid !== true) { c.el.style.visibility = 'hidden'; c.hid = true; } continue; }
+    if (c.hid !== false) { c.el.style.visibility = 'visible'; c.hid = false; loadCover(i); }
+    c.el.style.transform = `rotateY(${(rel * ANG).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
+    c.el.style.opacity = a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
+  }
+}
+let marqX = 0, marqW = 0;
+function frame() {
+  const prev = pos;
+  pos += (target - pos) * (reduce ? 1 : .085);
+  if (Math.abs(target - pos) < .0004) pos = target;
+  vel = pos - prev;
+  if (vel !== 0 || dirty) {
+    dirty = false; layout();
+    const pv = Math.abs(vel) * cw * 1.12;                       // px / frame
+    const sd = reduce ? 0 : Math.min(26, pv * .32);
+    if (sd > .5) { mbk.setAttribute('stdDeviation', sd.toFixed(1) + ' 0'); stage.style.filter = 'url(#mb)'; }
+    else stage.style.filter = '';
+    const a = mod(Math.round(pos), N);
+    if (a !== act) setActive(a);
+  }
+  if (marqW && !reduce) {
+    marqX -= .35 + vel * 60; marqX = mod(marqX, marqW) - marqW;
+    $('marq').style.transform = `translate3d(${marqX.toFixed(1)}px,0,0)`;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 選択中の実績が変わったとき ---------- */
+const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, vidT;
+function setActive(a) {
+  if (act >= 0) { cards[act].el.classList.remove('act'); dropVideo(act); }
+  act = a; const w = W[a];
+  cards[a].el.classList.add('act');
+  $('hTitle').textContent = w.n; $('hNum').textContent = pad2(a + 1); $('hTot').textContent = pad2(N);
+  $('hDesc').textContent = w.d; $('hTags').textContent = w.t.join('  /  ');
+  for (const id of ['hTitle', 'hDesc', 'hTags']) { const e = $(id); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); }
+  clearTimeout(bgT); bgT = setTimeout(() => {
+    bgi ^= 1; bgs[bgi].style.backgroundImage = `url("${coverOf(w)}")`;
+    bgs[bgi].classList.add('on'); bgs[bgi ^ 1].classList.remove('on');
+  }, 260);
+  clearTimeout(vidT); vidT = setTimeout(() => armVideo(a), 900);
+  for (let k = -3; k <= 3; k++) loadCover(mod(a + k, N));
+}
+/* 中央で止まったカードは、動画があれば再生する */
+function armVideo(i) {
+  if (reduce || i !== act || mode === 'detail') return;
+  const m = W[i].m.find(x => x.v); if (!m) return;
+  const c = cards[i]; if (c.vid) return;
+  const v = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = BASE + m.v;
+  v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
+  c.el.appendChild(v); c.vid = v; v.play().catch(() => {});
+}
+function dropVideo(i) { const c = cards[i]; if (c.vid) { c.vid.pause(); c.vid.removeAttribute('src'); c.vid.load(); c.vid.remove(); c.vid = null; } }
+
+/* ---------- 操作：ホイール／ドラッグ／キー ---------- */
+function go(n) { settled = n; target = n; }
+function snap() {
+  const d = target - settled;
+  go(Math.abs(d) < .06 ? settled : Math.abs(d) < 1 ? settled + Math.sign(d) : Math.round(target));
+}
+let snapT;
+addEventListener('wheel', e => {
+  if (mode !== 'ring') return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  target += d * (e.deltaMode === 1 ? .12 : .0013);
+  clearTimeout(snapT); snapT = setTimeout(snap, 150);
+}, { passive: false });
+
+let drag = null, dragged = false;
+stage.addEventListener('pointerdown', e => {
+  if (mode !== 'ring' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  drag = { x: e.clientX, t0: target, lx: e.clientX, lt: performance.now(), vx: 0 }; dragged = false;
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!dragged && Math.abs(dx) > 6) { dragged = true; stage.classList.add('drag'); }
+  if (dragged) {
+    target = drag.t0 - dx / (cw * 1.12);
+    const now = performance.now(); drag.vx = (e.clientX - drag.lx) / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
+  }
+});
+function endDrag() {
+  if (!drag) return;
+  if (dragged) { target -= drag.vx * .22; snap(); }
+  drag = null; stage.classList.remove('drag');
+  setTimeout(() => dragged = false, 0);
+}
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+ring.addEventListener('click', e => {
+  const b = e.target.closest('.card'); if (!b || dragged || mode !== 'ring') return;
+  const i = +b.dataset.i, cur = mod(settled, N);
+  const rel = mod(i - cur + N / 2, N) - N / 2;
+  if (rel === 0 && Math.abs(target - pos) < .2) openDetail(); else go(settled + rel);
+});
+$('hView').addEventListener('click', () => { if (mode === 'ring') { go(Math.round(target)); openDetail(); } });
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (mode === 'detail') closeDetail(); else if (mode === 'index') closeIndex(); return; }
+  if (mode === 'ring') {
+    if (e.key === 'ArrowRight') go(settled + 1);
+    else if (e.key === 'ArrowLeft') go(settled - 1);
+  } else if (mode === 'detail') {
+    if (e.key === 'ArrowRight') stepDetail(1);
+    else if (e.key === 'ArrowLeft') stepDetail(-1);
+  }
+});
+
+/* ---------- 全画面ビュー ---------- */
+const detail = $('detail'), media = $('media'), segs = $('segs');
+let dIdx = 0, sK = 0, swapping = false;
+function finalRect() {
+  const vw = innerWidth, vh = innerHeight, top = 64 + (vw < 860 ? 70 : 62), bot = vw < 860 ? 236 : 176;
+  const ah = Math.max(140, vh - top - bot), w = Math.min(vw * .92, ah * RATIO), h = w / RATIO;
+  return { left: (vw - w) / 2, top: top + (ah - h) / 2, width: w, height: h };
+}
+function placeMedia() { const F = finalRect(); Object.assign(media.style, { left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px' }); return F; }
+function fromCard(F) {
+  const c = cards[dIdx].el.getBoundingClientRect();
+  return `translate(${c.left - F.left}px,${c.top - F.top}px) scale(${c.width / F.width},${c.height / F.height})`;
+}
+function buildDetail(i) {
+  dIdx = i; const w = W[i];
+  $('dKick').textContent = `${pad2(i + 1)} / ${pad2(N)}   ${w.t.join(' / ')}`;
+  $('dTitle').textContent = w.n; $('dDesc').textContent = w.d;
+  $('dPrevT').textContent = `${pad2(mod(i - 1, N) + 1)} ${W[mod(i - 1, N)].n}`;
+  $('dNextT').textContent = `${pad2(mod(i + 1, N) + 1)} ${W[mod(i + 1, N)].n}`;
+  const L = $('dLinks'); L.textContent = '';
+  const a1 = document.createElement('a'); a1.href = `${BASE}/works/${w.s}/`; a1.textContent = '詳細を見る →'; L.appendChild(a1);
+  if (w.x) { const a2 = document.createElement('a'); a2.href = w.x; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = new URL(w.x).host + ' ↗'; L.appendChild(a2); }
+  segs.textContent = '';
+  w.m.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${k + 1}枚目`); b.appendChild(document.createElement('i')); b.addEventListener('click', () => showSlide(k)); segs.appendChild(b); });
+  media.querySelectorAll('.slide').forEach(s => s.remove());
+  showSlide(0, true);
+  hiddenIdx = i; dirty = true;
+}
+function showSlide(k, instant) {
+  const w = W[dIdx], m = w.m[k]; sK = k;
+  const old = [...media.querySelectorAll('.slide')];
+  let el;
+  if (m.v) { el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.poster = BASE + m.p; el.src = BASE + m.v; el.play().catch(() => {}); }
+  else { el = new Image(); el.alt = ''; el.decoding = 'async'; el.src = BASE + m.i; }
+  el.className = 'slide'; el.draggable = false; media.appendChild(el);
+  const kill = () => old.forEach(o => { if (o.tagName === 'VIDEO') o.pause(); o.remove(); });
+  if (instant) { el.classList.add('on', 'now'); kill(); }
+  else {
+    const on = () => { el.classList.add('on'); setTimeout(kill, 700); };
+    if (m.v || el.complete) requestAnimationFrame(() => requestAnimationFrame(on)); else { el.onload = on; el.onerror = on; }
+  }
+  [...segs.children].forEach((s, j) => {
+    s.classList.remove('run'); s.classList.toggle('done', j < k || (w.m.length === 1));
+    if (j === k && w.m.length > 1 && !reduce) { void s.offsetWidth; s.classList.add('run'); }
+  });
+}
+segs.addEventListener('animationend', e => { if (mode === 'detail' && e.animationName === 'fill') showSlide((sK + 1) % W[dIdx].m.length); });
+media.addEventListener('click', () => { if (mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
+
+function openDetail() {
+  if (mode !== 'ring') return;
+  const i = mod(settled, N);
+  mode = 'detail'; dropVideo(i);
+  detail.hidden = false;
+  const F = placeMedia(); dIdx = i;
+  media.style.transition = 'none'; media.style.transform = fromCard(F);
+  buildDetail(i);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    media.style.transition = ''; media.style.transform = 'none'; detail.classList.add('on');
+  }));
+  $('dClose').focus({ preventScroll: true });
+}
+function closeDetail() {
+  if (mode !== 'detail') return;
+  mode = 'closing';
+  if (sK !== 0) showSlide(0, true);
+  [...segs.children].forEach(s => s.classList.remove('run'));
+  media.style.transform = fromCard(finalRect());
+  detail.classList.remove('on');
+  setTimeout(() => {
+    detail.hidden = true; hiddenIdx = -1; dirty = true; if (mode === 'closing') mode = 'ring';
+    media.querySelectorAll('.slide').forEach(s => { if (s.tagName === 'VIDEO') s.pause(); s.remove(); });
+    cards[dIdx].el.focus({ preventScroll: true });
+    vidT = setTimeout(() => armVideo(act), 600);
+  }, reduce ? 0 : 740);
+}
+function stepDetail(dir) {
+  if (mode !== 'detail' || swapping) return;
+  swapping = true; go(settled + dir);
+  const ni = mod(dIdx + dir, N);
+  if (reduce) { buildDetail(ni); swapping = false; return; }
+  media.classList.add('swap');
+  setTimeout(() => buildDetail(ni), 235);
+  setTimeout(() => { media.classList.remove('swap'); swapping = false; }, 540);
+}
+$('dClose').addEventListener('click', closeDetail);
+$('dPrev').addEventListener('click', () => stepDetail(-1));
+$('dNext').addEventListener('click', () => stepDetail(1));
+detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
+
+/* ---------- 実績一覧 ---------- */
+const index = $('index'), iList = $('iList');
+W.forEach((w, i) => {
+  const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+  const n = document.createElement('span'); n.className = 'n mono'; n.textContent = pad2(i + 1);
+  const t = document.createElement('span'); t.className = 't'; t.textContent = w.d;
+  const g = document.createElement('span'); g.className = 'g'; g.textContent = w.t.join(' / ');
+  b.append(n, t, g); b.addEventListener('click', () => { closeIndex(); const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); });
+  li.appendChild(b); iList.appendChild(li);
+});
+function openIndex() {
+  if (mode === 'detail') closeDetail();
+  if (mode === 'index' || mode === 'intro') return;
+  mode = 'index'; index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); $('iClose').focus({ preventScroll: true });
+}
+function closeIndex() { if (mode !== 'index') return; mode = 'ring'; index.classList.remove('on'); setTimeout(() => index.hidden = true, 360); }
+document.querySelectorAll('[data-open-index]').forEach(b => b.addEventListener('click', () => mode === 'index' ? closeIndex() : openIndex()));
+$('iClose').addEventListener('click', closeIndex);
+
+/* ---------- 流れる帯 ---------- */
+(function () {
+  const names = ['SAMANSA', '実体験型ストア', 'inOli', 'BLACKTAG', '20分シネマ', 'root C', 'GA technologies', 'いしかわかずや', 'B MELO', 'BUSINESS LEATHER FACTORY', 'meet tree', '井上オリーブ柑橘研究所', 'Aóoo', 'Dr.CureCell', '住新コーポレーション', 'MGG', 'オキナワマッサマンカレー'];
+  const m = $('marq'); const html = names.map(n => `<span>${n}</span>`).join('');
+  m.innerHTML = html + html + html;
+  requestAnimationFrame(() => { marqW = m.scrollWidth / 3; });
+  document.fonts && document.fonts.ready.then(() => { marqW = m.scrollWidth / 3; });
+})();
+
+/* ---------- オープニング ---------- */
+size(); layout(); requestAnimationFrame(frame);
+(function () {
+  const first = [0, 1, 2, N - 1, N - 2]; let done = 0; const t0 = performance.now(); let shown = 0, fin = false;
+  first.forEach(i => { const im = cards[i].img; const f = () => done++; im.addEventListener('load', f); im.addEventListener('error', f); loadCover(i); });
+  const el = $('load');
+  function finish() {
+    if (fin) return; fin = true;
+    $('intro').classList.add('out'); document.body.classList.remove('loading'); mode = 'ring';
+    let k = 3; const more = setInterval(() => { loadCover(k); loadCover(N - k); if (++k > N / 2 + 1) clearInterval(more); }, 180);
+  }
+  function tick() {
+    const el2 = performance.now() - t0;
+    const goal = Math.min(1, el2 / (reduce ? 1 : 1500)) * (el2 > 3200 ? 1 : .35 + .65 * done / first.length);
+    shown += (goal * N - shown) * .16;
+    el.textContent = String(Math.round(shown)).padStart(3, '0');
+    if (N - shown < .5) { el.textContent = String(N).padStart(3, '0'); setTimeout(finish, reduce ? 0 : 320); }
+    else requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
