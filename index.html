@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bg img{animation:drift 16s ease-in-out infinite alternate}
 .bg video{opacity:0;transition:opacity .5s ease}
+.bg .top img,.bg .top video{object-position:50% 14%}
 .bg video.ok{opacity:1}
 @keyframes drift{to{transform:scale(1.12)}}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.6),rgba(5,5,5,.12) 22%,rgba(5,5,5,.12) 60%,rgba(5,5,5,.78))}
@@ -70,7 +71,7 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .strip{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .18s ease}
 .strip.on{opacity:1;transition:opacity .22s ease}
 .strip.cut{transition:none;opacity:0}
-.strip>img,.strip>video{position:absolute;left:0;top:0;width:var(--w);height:var(--h);object-fit:cover;will-change:transform}
+.strip>img,.strip>video{position:absolute;left:0;top:0;width:calc(var(--w) + 2px);height:var(--h);object-fit:cover;will-change:transform}
 body.v .strip{width:100%;top:var(--mid)}
 
 /* ---------- 選択中の実績の情報 ---------- */
@@ -389,7 +390,7 @@ function setActive(a) {
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], b = 'media/bg/' + w.s, mv = BG_VIDEO.includes(w.s), dim = BG_DIM[w.s];
-    clearBg(L); L.style.filter = dim ? `brightness(${dim})` : '';
+    clearBg(L); L.classList.toggle('top', w.s === 'inoli'); L.style.filter = dim ? `brightness(${dim})` : '';
     const im = new Image(); im.alt = ''; im.src = b + '.webp'; L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
@@ -420,7 +421,7 @@ function hideStrip(now) { if (sIdx < 0 || !strip.classList.contains('on')) retur
 function moveStrip() {
   const total = sItems.length * cw, view = V ? innerWidth : cw, left = (view - cw) / 2;
   sItems.forEach((o, k) => {
-    const x = mod(k * cw - sOff + left + cw, total) - cw, vis = x < view && x > -cw;
+    const x = mod(k * cw - sOff + left + cw + 2, total) - cw - 2, vis = x < view && x > -cw - 2;
     o.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
     if (vis !== o.vis) { o.vis = vis; if (o.el.tagName === 'VIDEO') vis ? o.el.play().catch(() => {}) : o.el.pause(); }
   });
