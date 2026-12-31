@@ -16,7 +16,7 @@
   --fg:#f3f3f0;
   --mute:#8d8d88;
   --w:600px; --h:424px; --R:1500px; --P:1500px;
-  --head:64px; --hud:72px;
+  --head:64px; --hud:128px;
   --pad:clamp(18px,4vw,56px);
   --sans:"Inter","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bg video{opacity:0;transition:opacity .5s ease}
 .bg video.ok{opacity:1}
 @keyframes drift{to{transform:scale(1.12)}}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.6),rgba(5,5,5,.12) 22%,rgba(5,5,5,.12) 70%,rgba(5,5,5,.7))}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.6),rgba(5,5,5,.12) 22%,rgba(5,5,5,.12) 60%,rgba(5,5,5,.78))}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
@@ -72,6 +72,9 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100vh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
 body.loading .hud{opacity:0}
 .hud h2{font-size:16px;font-weight:700;letter-spacing:.05em}
+.desc{margin-top:5px;font-size:13px;line-height:1.6;color:#d6d6d2}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tags span{font-size:11px;line-height:1;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.16);color:#f3f3f0}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -151,7 +154,9 @@ body.loading .hud{opacity:0}
   </div>
 
   <section class="hud" aria-live="polite">
-    <h2 id="hTitle"></h2>
+    <div id="hud"><h2 id="hTitle"></h2>
+    <p class="desc" id="hDesc"></p>
+    <div class="tags" id="hTags"></div></div>
   </section>
 </main>
 
@@ -159,7 +164,9 @@ body.loading .hud{opacity:0}
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="実績の詳細" tabindex="-1">
   <div class="media" id="media"></div>
   <div class="d-ui d-bot">
-    <h3 id="dTitle"></h3>
+    <div><h3 id="dTitle"></h3>
+    <p class="desc" id="dDesc"></p>
+    <div class="tags" id="dTags"></div></div>
     <div class="d-ctl">
       <a id="dLink">詳細を見る</a>
       <button type="button" id="dPrev" aria-label="前の実績">←</button>
@@ -204,39 +211,43 @@ body.loading .hud{opacity:0}
 const BASE = 'https://takakubomasahiro.com';
 const A = '/_astro/';
 const W = [
-  { s:'samansa', n:'SAMANSA 公式グッズ', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
+  { s:'samansa', n:'SAMANSA 公式グッズ', e:'世界中のショート映画を配信するサービスの公式グッズ', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
     m:[{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
-  { s:'jittaikengata', n:'実体験型ストア', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
+  { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
-  { s:'inoli', n:'inOli', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
+  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', dim:.4,
+    m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp',ms:11400},{i:'media/moonmade/01.webp'},{i:'media/moonmade/02.webp'},{i:'media/moonmade/03.webp'},{i:'media/moonmade/04.webp'},{i:'media/moonmade/05.webp'}] },
+  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
+    m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp',ms:13800},{i:'media/tyny/01.webp'},{i:'media/tyny/02.webp'},{i:'media/tyny/03.webp'}] },
+  { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
     m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
-  { s:'blacktag', n:'BLACKTAG', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
+  { s:'blacktag', n:'BLACKTAG', e:'世界初、EUオーガニック認証を取得した純血統ハモンイベリコブランド', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
     m:[{i:A+'00.KcU6Opse_Z1RWaTx.webp'},{v:'/works/blacktag/loop-01.mp4',p:A+'video-01.nXJtJDYU.webp'},{i:A+'01.C7zRINYK_1B8uhI.webp'},{i:A+'02.B6DUlluu_C6aUq.webp'},{i:A+'05.DudO4XUT_Z1phw6e.webp'}] },
-  { s:'20cinema', n:'20分シネマ', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
+  { s:'20cinema', n:'20分シネマ', e:'ショート映画を劇場で上映する企画', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
     m:[{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
-  { s:'root-c', n:'root C', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
+  { s:'root-c', n:'root C', e:'次世代カフェ、スマートコーヒースタンド', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
     m:[{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
-  { s:'ga-technologies', n:'GA technologies', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
+  { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
     m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
-  { s:'ishikawa-kazuya', n:'いしかわかずや', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
+  { s:'ishikawa-kazuya', n:'いしかわかずや', e:'SNS総フォロワー40万人のアイデアクリエイター', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
     m:[{i:A+'00.MlFn98Hv_cTM3p.webp'},{i:A+'03.DVbPsntI_Z16Fn2h.webp'},{v:'/works/ishikawa-kazuya/02.mp4',p:A+'video-01.1MahEDax.webp'},{i:A+'02.CIW0ghxQ_IGEnr.webp'},{i:A+'04.B1wNt2HI_Z10qr5r.webp'}] },
-  { s:'b-melo', n:'B MELO', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
+  { s:'b-melo', n:'B MELO', e:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
     m:[{i:A+'00.DPYGvC5a_ZxlCxP.webp'},{i:A+'01.COuGo2S0_2ne5Ym.webp'},{i:A+'02.vbp6iGDT_20oDVL.webp'},{i:A+'strip-03.NYE0I2EU_Z1RKfVg.webp'}] },
-  { s:'business-leather-factory', n:'ビジネスレザーファクトリー', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
+  { s:'business-leather-factory', n:'ビジネスレザーファクトリー', e:'「じぶん色と、出会おう。」渋谷POPUP', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
     m:[{i:A+'00.BgIER83e_G2vj.webp'},{i:A+'01.D5hOIjgA_SgRm0.webp'},{i:A+'02.Cp182gpn_bFJub.webp'},{i:A+'03.DVy9cC_-_fc9QC.webp'}] },
-  { s:'meet-tree', n:'meet tree', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
+  { s:'meet-tree', n:'meet tree', e:'100年続く老舗木材会社から誕生したブランドのボトルリニューアル', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
     m:[{i:A+'00.BT79EsUO_ZvjE2Y.webp'},{i:A+'01.CaJfHnk1_1QqwTg.webp'},{i:A+'02.Cs2QHTM0_2v5O0j.webp'},{i:A+'03.BPi4C3p9_Zzd05T.webp'}] },
-  { s:'inoue-olive', n:'井上オリーブ柑橘研究所', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
+  { s:'inoue-olive', n:'井上オリーブ柑橘研究所', e:'農作物を科学する研究所のロゴ', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
     m:[{i:A+'00.BlD6KU5E_Z4yHdV.webp'},{i:A+'01.tiTrjdYX_Z1qCfSe.webp'},{i:A+'02.CqSZbTur_ZnMVkj.webp'},{i:A+'03.Bie-mpGH_brphP.webp'}] },
-  { s:'aooo', n:'Aóoo', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
+  { s:'aooo', n:'Aóoo', e:'美容室のロゴとネーミング', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
     m:[{i:A+'00.UdRMVoI7_ZpqRq4.webp'},{i:A+'01.DG11C7U1_Z1kARXu.webp'},{i:A+'02.rHgoAF99_20Yfna.webp'},{i:A+'03.CE47WUdG_Z1d2B9a.webp'}] },
-  { s:'dr-curecell', n:'Dr.CureCell', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
+  { s:'dr-curecell', n:'Dr.CureCell', e:'医療機関専売サプリ', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
     m:[{i:A+'00.NPbd7DWA_eq0hr.webp'},{i:A+'01.DNJeSYuM_Z1HYlnz.webp'},{i:A+'02.C9qDR9YE_ZcCCDs.webp'},{i:A+'03.D1IOlvgf_2sJNVR.webp'}] },
-  { s:'jushin', n:'住新コーポレーション', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
+  { s:'jushin', n:'住新コーポレーション', e:'不動産商社のロゴ刷新', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
     m:[{i:A+'00.BdSOmwh1_ZH5Eio.webp'},{i:A+'02.DeEXrDKN_23gpLr.webp'},{i:A+'04.C9SJ6c3C_Z29OPsL.webp'},{i:A+'05.CwDppDwp_Z1flswA.webp'},{i:A+'07.BsuESW6J_1r48Oz.webp'}] },
-  { s:'mgg', n:'MGG', d:'アパレルブランド「MGG」', t:['ロゴ'],
+  { s:'mgg', n:'MGG', e:'アパレルブランド', d:'アパレルブランド「MGG」', t:['ロゴ'],
     m:[{i:A+'00.D2bllxyW_SIeTC.webp'},{i:A+'01.B3h38bxe_Z2qFWyq.webp'},{i:A+'02.GEXeeQ-r_Z1RoMUl.webp'},{i:A+'03.CPu198wa_QE6sC.webp'},{i:A+'04.Ck2LgBqj_2xc0K.webp'}] },
-  { s:'okinawa-massaman', n:'オキナワマッサマンカレー', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
+  { s:'okinawa-massaman', n:'オキナワマッサマンカレー', e:'沖縄スパイスカレー専門店のレトルトカレー', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
     m:[{i:A+'00.ClJjAZqN_wmhPC.webp'},{i:A+'02.1USBlbSh_ZtnFCa.webp'},{i:A+'03.YEMaso_3_2edMJk.webp'},{i:A+'04.CJ5OR7Cv_1o7Wk8.webp'}] },
 ];
 
@@ -249,10 +260,13 @@ const $ = id => document.getElementById(id);
 const mod = (a, n) => ((a % n) + n) % n;
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
-const coverOf = w => BASE + (w.m[0].p || w.m[0].i);
+const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
+const coverOf = w => U(w.m[0].p || w.m[0].i);
 let cw = 600, R = 1500;
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
+
+function fillTags(el, w) { el.textContent = ''; w.t.forEach(t => { const s = document.createElement('span'); s.textContent = t; el.appendChild(s); }); }
 
 /* ---------- カードを並べる ---------- */
 const cards = W.map((w, i) => {
@@ -318,14 +332,15 @@ function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); dropVideo(act); }
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
-  const h = $('hTitle'); h.textContent = w.n; h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
+  $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; fillTags($('hTags'), w);
+  const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], mv = w.m.find(x => x.v);
-    clearBg(L);
-    const im = new Image(); im.alt = ''; im.src = mv ? BASE + mv.p : coverOf(w); L.appendChild(im);
+    clearBg(L); L.style.filter = w.dim ? `grayscale(1) brightness(${w.dim})` : '';
+    const im = new Image(); im.alt = ''; im.src = mv ? U(mv.p) : coverOf(w); L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
-      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = BASE + mv.v;
+      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = U(mv.v);
       v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
       L.appendChild(v); v.play().catch(() => {});
     }
@@ -341,7 +356,7 @@ function armVideo(i) {
   const m = W[i].m.find(x => x.v); if (!m) return;
   const c = cards[i]; if (c.vid) return;
   const v = document.createElement('video');
-  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = BASE + m.v;
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = U(m.v);
   v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
   c.el.appendChild(v); c.vid = v; v.play().catch(() => {});
 }
@@ -406,7 +421,7 @@ addEventListener('keydown', e => {
 const detail = $('detail'), media = $('media');
 let dIdx = 0, sK = 0, slideT, swapping = false;
 function finalRect() {
-  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 140 : 96;
+  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 220 : 142;
   const ah = Math.max(140, vh - top - bot), w = Math.min(vw * .92, ah * RATIO), h = w / RATIO;
   return { left: (vw - w) / 2, top: top + (ah - h) / 2, width: w, height: h };
 }
@@ -418,7 +433,8 @@ function fromCard(F) {
 function buildDetail(i) {
   dIdx = i; const w = W[i];
   $('dTitle').textContent = w.n;
-  $('dLink').href = `${BASE}/works/${w.s}/`;
+  $('dLink').href = w.u || `${BASE}/works/${w.s}/`; $('dLink').textContent = w.u ? 'サイトを見る' : '詳細を見る';
+  $('dDesc').textContent = w.e; fillTags($('dTags'), w);
   media.querySelectorAll('.slide').forEach(s => s.remove());
   showSlide(0, true);
   hiddenIdx = i; dirty = true;
@@ -427,8 +443,8 @@ function showSlide(k, instant) {
   const w = W[dIdx], m = w.m[k]; sK = k;
   const old = [...media.querySelectorAll('.slide')];
   let el;
-  if (m.v) { el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.poster = BASE + m.p; el.src = BASE + m.v; el.play().catch(() => {}); }
-  else { el = new Image(); el.alt = ''; el.decoding = 'async'; el.src = BASE + m.i; }
+  if (m.v) { el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.poster = U(m.p); el.src = U(m.v); el.play().catch(() => {}); }
+  else { el = new Image(); el.alt = ''; el.decoding = 'async'; el.src = U(m.i); }
   el.className = 'slide'; el.draggable = false; media.appendChild(el);
   const kill = () => old.forEach(o => { if (o.tagName === 'VIDEO') o.pause(); o.remove(); });
   if (instant) { el.classList.add('on', 'now'); kill(); }
@@ -437,7 +453,7 @@ function showSlide(k, instant) {
     if (m.v || el.complete) requestAnimationFrame(() => requestAnimationFrame(on)); else { el.onload = on; el.onerror = on; }
   }
   clearTimeout(slideT);
-  if (w.m.length > 1 && !reduce) slideT = setTimeout(() => { if (mode === 'detail') showSlide((sK + 1) % w.m.length); }, 5000);
+  if (w.m.length > 1 && !reduce) slideT = setTimeout(() => { if (mode === 'detail') showSlide((sK + 1) % w.m.length); }, m.ms || 5000);
 }
 media.addEventListener('click', () => { if (mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
 
