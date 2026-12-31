@@ -249,7 +249,7 @@ const W = [
     m:[{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
   { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
-  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', dim:.4,
+  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
     m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp',ms:11400},{i:'media/moonmade/01.webp'},{i:'media/moonmade/02.webp'},{i:'media/moonmade/03.webp'},{i:'media/moonmade/04.webp'},{i:'media/moonmade/05.webp'}] },
   { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
     m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp',ms:13800},{i:'media/tyny/01.webp'},{i:'media/tyny/02.webp'},{i:'media/tyny/03.webp'}] },
@@ -284,6 +284,10 @@ const W = [
   { s:'okinawa-massaman', n:'オキナワマッサマンカレー', e:'沖縄スパイスカレー専門店のレトルトカレー', en:'Retort curry from an Okinawan spice curry shop', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
     m:[{i:A+'00.ClJjAZqN_wmhPC.webp'},{i:A+'02.1USBlbSh_ZtnFCa.webp'},{i:A+'03.YEMaso_3_2edMJk.webp'},{i:A+'04.CJ5OR7Cv_1o7Wk8.webp'}] },
 ];
+
+/* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
+const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'tyny', 'inoli', 'blacktag', '20cinema', 'root-c'];
+const BG_DIM = { moonmade: .42, inoli: .5, 'dr-curecell': .4, 'ishikawa-kazuya': .5, 'inoue-olive': .5 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
 W.forEach(w => { const k = w.m.findIndex(x => x.v); if (k > 0) w.m.unshift(w.m.splice(k, 1)[0]); });
@@ -382,12 +386,12 @@ function setActive(a) {
   [...$('gauge').children].forEach((b, j) => b.classList.toggle('on', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
-    bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], mv = w.m.find(x => x.v);
-    clearBg(L); L.style.filter = w.dim ? `brightness(${w.dim})` : '';
-    const im = new Image(); im.alt = ''; im.src = mv ? U(mv.p) : coverOf(w); L.appendChild(im);
+    bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], b = 'media/bg/' + w.s, mv = BG_VIDEO.includes(w.s), dim = BG_DIM[w.s];
+    clearBg(L); L.style.filter = dim ? `brightness(${dim})` : '';
+    const im = new Image(); im.alt = ''; im.src = b + '.webp'; L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
-      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = U(mv.v);
+      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = b + '.mp4';
       v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
       L.appendChild(v); v.play().catch(() => {});
     }
