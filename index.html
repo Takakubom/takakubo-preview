@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- 背景：選択中の実績の動画（なければ画像）を全面に敷く ---------- */
 .bg{position:fixed;inset:0;overflow:hidden;z-index:0}
-.bg i{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease;filter:grayscale(1) brightness(.62)}
+.bg i{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease;filter:brightness(.62)}
 .bg i.on{opacity:1}
 .bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bg img{animation:drift 16s ease-in-out infinite alternate}
@@ -60,10 +60,11 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .stage.drag{cursor:grabbing}
 .ring{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translateZ(calc(var(--R) * -1))}
 .card{position:absolute;inset:0;display:block;overflow:hidden;background:#101010;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;cursor:pointer}
-.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.85);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:brightness(.8);pointer-events:none;-webkit-user-drag:none;user-select:none}
 .card img.ok{opacity:1}
 .card video.ok{opacity:1}
 .card.act img,.card.act video{filter:none}
+.card.under{opacity:0!important}
 .card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
 
 /* ---------- 止まった案件の画像・動画を横に流す帯 ---------- */
@@ -97,8 +98,6 @@ body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px);mask-image:linear-gradient(transparent,#000 56px)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(calc(var(--cap) / -2)) translateZ(calc(var(--R) * -1))}
-body.v .card img,body.v .card video{filter:brightness(.8)}
-body.v .card.act img,body.v .card.act video{filter:none}
 body.v .bg::after{background:linear-gradient(rgba(5,5,5,.7),rgba(5,5,5,.45) 20%,rgba(5,5,5,.45))}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 - var(--cap) / 2 + var(--h) / 2);height:var(--cap);padding-top:13px}
 body.v .gauge{display:none}
@@ -304,7 +303,7 @@ const hudEl = document.querySelector('.hud');
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 const coverOf = w => U(w.m[0].p || w.m[0].i);
-let cw = 600, R = 1500, V = false, CAP = 100, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
+let cw = 600, R = 1500, V = false, CAP = 100, SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
@@ -329,6 +328,7 @@ function size() {
   V = vw < 860 && vh > vw; document.body.classList.toggle('v', V);
   if (V) cw = Math.min(vw * .86, (vh - px('--head') - CAP) * .52 * RATIO);
   else cw = Math.max(220, Math.min(vw * (vw < 860 ? .84 : .54), (vh - px('--head') - px('--hud') - (vw < 860 ? 28 : 44)) * RATIO));
+  cw *= SCALE;
   STEP = V ? cw / RATIO * 1.09 : cw * 1.12;
   R = STEP / (2 * Math.sin(ANG * Math.PI / 360));
   const st = document.documentElement.style;
@@ -390,7 +390,7 @@ function setActive(a) {
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], mv = w.m.find(x => x.v);
-    clearBg(L); L.style.filter = w.dim ? `grayscale(1) brightness(${w.dim})` : '';
+    clearBg(L); L.style.filter = w.dim ? `brightness(${w.dim})` : '';
     const im = new Image(); im.alt = ''; im.src = mv ? U(mv.p) : coverOf(w); L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
@@ -413,10 +413,11 @@ function showStrip(i) {
     strip.appendChild(el); return { el, vis: null };
   });
   strip.classList.remove('cut'); moveStrip(); void strip.offsetWidth; strip.classList.add('on');
+  clearTimeout(uT); uT = setTimeout(() => { if (sIdx === i) cards[i].el.classList.add('under'); }, 520);   // 帯の裏のカードは隠す
 }
 function clearStrip() { sItems.forEach(o => { if (o.el.tagName === 'VIDEO') { o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } }); sItems = []; strip.textContent = ''; sIdx = -1; }
-let sT;
-function hideStrip(now) { if (sIdx < 0 || !strip.classList.contains('on')) return; strip.classList.toggle('cut', !!now); strip.classList.remove('on'); clearTimeout(sT); sT = setTimeout(() => { if (!strip.classList.contains('on')) clearStrip(); }, now ? 0 : 200); }
+let sT, uT;
+function hideStrip(now) { if (sIdx < 0 || !strip.classList.contains('on')) return; clearTimeout(uT); cards[sIdx].el.classList.remove('under'); strip.classList.toggle('cut', !!now); strip.classList.remove('on'); clearTimeout(sT); sT = setTimeout(() => { if (!strip.classList.contains('on')) clearStrip(); }, now ? 0 : 200); }
 function moveStrip() {
   const total = sItems.length * cw, view = V ? innerWidth : cw, left = (view - cw) / 2;
   sItems.forEach((o, k) => {
