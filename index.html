@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
 <meta name="robots" content="noindex,nofollow">
 <title>高久保デザイン事務所（プレビュー）</title>
 <meta name="description" content="高久保デザイン事務所 トップページ改善案の確認用プレビューです。">
@@ -22,7 +23,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{height:100%;background-color:#050505}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -97,10 +98,10 @@ body.loading .gauge{opacity:0}
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:54px;--dn:32px;--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
-body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px);mask-image:linear-gradient(transparent,#000 56px)}
+body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 90px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
-body.v .bg::after{background:linear-gradient(rgba(5,5,5,.7),rgba(5,5,5,.45) 20%,rgba(5,5,5,.45))}
+body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.5) 20%,rgba(5,5,5,.45) 72%,#050505)}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
@@ -157,7 +158,8 @@ body.v:not(.loading) .hud{transition:none}
 .index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px}
 
 /* ---------- オープニング ---------- */
-.intro{z-index:100;background:var(--g);pointer-events:none;place-items:center;animation:2.1s forwards intro-out;display:grid;position:fixed;inset:0}
+/* Safari のバーが起動画面の緑を拾わないように、fixed と background-color は使わない */
+.intro{z-index:100;background-image:linear-gradient(var(--g),var(--g));pointer-events:none;place-items:center;animation:2.1s forwards intro-out;display:grid;position:absolute;inset:0}
 .intro.out{display:none}
 .intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
 .intro__icon{flex:none;block-size:1.05em;inline-size:1.05em}
