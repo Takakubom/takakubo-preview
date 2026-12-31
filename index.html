@@ -298,7 +298,7 @@ const W = [
   { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
     m:[{v:'media/moonmade/intro.mp4?v=2',p:'media/moonmade/intro.webp?v=2'}] },
   { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
-    m:[{v:'media/tyny/site.mp4',p:'media/tyny/site.webp'}] },
+    m:[{v:'media/tyny/reel.mp4',p:'media/tyny/reel.webp'}] },
   { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
     m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
   { s:'blacktag', n:'BLACKTAG', e:'世界初、EUオーガニック認証の純血統ハモンイベリコ', en:'The first EU organic-certified pure Ibérico ham brand', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
@@ -324,7 +324,7 @@ const W = [
   { s:'jushin', n:'住新コーポレーション', e:'不動産商社のロゴ刷新', en:'Logo renewal for a real estate company', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
     m:[{i:A+'00.BdSOmwh1_ZH5Eio.webp'},{i:A+'02.DeEXrDKN_23gpLr.webp'},{i:A+'04.C9SJ6c3C_Z29OPsL.webp'},{i:A+'05.CwDppDwp_Z1flswA.webp'},{i:A+'07.BsuESW6J_1r48Oz.webp'}] },
   { s:'custom', n:'MY CUSTOM STUDIO', e:'オリジナルTシャツをつくれるオンラインストア', en:'Design and order your own T-shirts online', d:'オリジナルTシャツをつくれるオンラインストア「MY CUSTOM STUDIO」', t:['ECサイト','Webサイト'], u:'https://my-customstudio.com/',
-    m:[{v:'media/custom/flow.mp4',p:'media/custom/flow.webp'}] },
+    m:[{v:'media/custom/use.mp4',p:'media/custom/use.webp'}] },
   { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', en:'Awards ceremony for a real estate tech company', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
     m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
   { s:'award', n:'SAMANSA AWARD 2026', e:'ショート映画の祭典', en:'An annual short-film award', d:'ショート映画の祭典「SAMANSA AWARD 2026」', t:['Webサイト'], u:'https://shortfilmawards.samansa-campaign.com/',
@@ -332,10 +332,10 @@ const W = [
 ];
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
-const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c'];
+const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c', 'ishikawa-kazuya'];
 /* 上下の端の色：背景の色を暗くしたもの（iPhone の時計まわり・下のバーの後ろもこの色になる） */
-const TONE = {'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#182f34', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
-const BG_DIM = { moonmade: .75, custom: .6, award: .58, 'ga-technologies': .62, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .78, 'inoue-olive': .75, samansa: .84, 'meet-tree': .84 };
+const TONE = {'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#2e2700', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
+const BG_DIM = { moonmade: .75, custom: .6, award: .58, 'ga-technologies': .62, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .6, 'inoue-olive': .75, samansa: .84, 'meet-tree': .84 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
 const KEEP = ['root-c'];   // 書いた順のまま出す案件（1枚目を画像にしたいもの）
