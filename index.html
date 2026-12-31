@@ -118,13 +118,13 @@ body.v .gauge{display:none}
 body.v .hud h2,body.v .desc,body.v .d-bot h3{font-size:calc(11px * var(--u))}
 body.v .desc.en{font-size:calc(9.5px * var(--u))}
 body.v .brand{font-size:calc(13.2px * var(--u))}
-/* PC：下のボタンは出さない。上下の案件はぼかさない */
+/* PC：上下の案件はぼかさない */
 body.v.pc .hud h2,body.v.pc .desc{font-size:calc(12px * var(--u))}
 body.v.pc .desc.en{font-size:calc(10.5px * var(--u))}
 body.v.pc .brand{font-size:calc(15.4px * var(--u))}
-body.v.pc .tabs{display:none}
 body.v.pc .count{font-size:calc(12px * var(--u))}
-body.v.pc .stage-wrap{-webkit-mask-image:none;mask-image:none}
+body.v.pc .stage-wrap{top:0;-webkit-mask-image:none;mask-image:none}   /* ヘッダーの分は引かず、画面のちょうど真ん中に */
+body.v.pc .hud{top:calc(50dvh + var(--shift) - var(--h) / 2)}
 body.v.pc .d-in{padding-bottom:clamp(72px,10vw,120px)}
 body.v .count{display:block;position:absolute;right:-10px;top:-12px;padding:12px 10px;font-size:calc(11px * var(--u));line-height:1.6;pointer-events:auto;cursor:pointer;letter-spacing:.04em;color:#f4f4f1;font-variant-numeric:tabular-nums}
 body.v .hud h2{padding-right:calc(64px * var(--u))}
@@ -164,6 +164,20 @@ body.v.loading .tabs{opacity:0;pointer-events:none}
 .tabs .now{background:rgba(255,255,255,.14)}
 .tabs svg{width:calc(21px * var(--u));height:calc(21px * var(--u));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px * var(--u))}
+
+.index nav .sub{margin-top:14px;font-size:12px;color:#8d8d88}
+/* PC：同じボタンを、右上にアイコン＋文字で並べる。☰ は出さず、説明ページと一覧を開いているときだけ × を出す */
+body.v.pc .tabs{left:auto;bottom:auto;right:var(--pad);top:0;height:var(--head);width:auto;z-index:71;align-items:center;gap:calc(20px * var(--u));padding:0;border-radius:0;transform:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.v.pc .tabs>*{flex:none;flex-direction:row;height:calc(36px * var(--u));gap:calc(6px * var(--u));border-radius:0;background:none;font-size:calc(12px * var(--u));letter-spacing:.04em;transition:color .2s}
+body.v.pc .tabs>*:hover{color:var(--g)}
+body.v.pc .tabs svg{width:calc(18px * var(--u));height:calc(18px * var(--u));stroke-width:1.5}
+body.v.pc:is(.det,.menu) .tabs,body.v.pc:not(.det):not(.menu) .burger{display:none}
+@media (max-width:1180px){body.v.pc .tabs>*{font-size:0;gap:0}}   /* 幅が狭いときはアイコンだけ（上の案件と重ならないように） */
+/* 一覧の下に、右上に置いていないリンクを出す */
+body.v.pc .index.works .index-in{display:flex;flex-direction:column}
+body.v.pc .index.works nav{display:flex;order:1;flex-direction:row;gap:24px;margin-top:28px}
+body.v.pc .index.works nav a{display:none}
+body.v.pc .index.works nav .more,body.v.pc .index.works nav .sub{display:block;margin:0;font-size:calc(12px * var(--u));color:#8d8d88}
 
 /* ---------- メニュー（リンク＋実績一覧） ---------- */
 .index{position:fixed;inset:0;z-index:60;background:#050505;overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .3s ease}
@@ -250,7 +264,8 @@ body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:no
       <a class="cta" href="https://takakubomasahiro.com/contact/">相談する</a>
       <a href="https://takakubomasahiro.com/#talk">まずは話す</a>
       <a href="https://takakubomasahiro.com/faq/">よくあるご質問</a>
-      <a href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
+      <a class="more" href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
+      <a class="sub" href="https://takakubomasahiro.com/privacy/">プライバシーポリシー</a>
     </nav>
     <ol id="iList"></ol>
   </div>
@@ -283,7 +298,7 @@ const W = [
   { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
   { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
-    m:[{v:'media/moonmade/intro.mp4',p:'media/moonmade/intro.webp'},{v:'media/moonmade/windows.mp4',p:'media/moonmade/windows.webp'},{v:'media/moonmade/pop.mp4',p:'media/moonmade/pop.webp'},{v:'media/moonmade/phones.mp4',p:'media/moonmade/phones.webp'},{v:'media/moonmade/dark.mp4',p:'media/moonmade/dark.webp'}] },
+    m:[{v:'media/moonmade/intro.mp4?v=2',p:'media/moonmade/intro.webp?v=2'},{v:'media/moonmade/windows.mp4?v=2',p:'media/moonmade/windows.webp?v=2'},{v:'media/moonmade/pop.mp4?v=2',p:'media/moonmade/pop.webp?v=2'},{v:'media/moonmade/phones.mp4?v=2',p:'media/moonmade/phones.webp?v=2'},{v:'media/moonmade/dark.mp4?v=2',p:'media/moonmade/dark.webp?v=2'}] },
   { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
     m:[{v:'media/tyny/flip.mp4',p:'media/tyny/flip.webp'},{v:'media/tyny/guitar.mp4',p:'media/tyny/guitar.webp'},{v:'media/tyny/eye.mp4',p:'media/tyny/eye.webp'},{v:'media/tyny/phone.mp4',p:'media/tyny/phone.webp'}] },
   { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
@@ -315,7 +330,7 @@ const W = [
   { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', en:'Awards ceremony for a real estate tech company', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
     m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
   { s:'award', n:'SAMANSA AWARD 2026', e:'ショート映画の祭典', en:'An annual short-film award', d:'ショート映画の祭典「SAMANSA AWARD 2026」', t:['Webサイト'], u:'https://shortfilmawards.samansa-campaign.com/',
-    m:[{v:'media/award/walk.mp4',p:'media/award/walk.webp'},{v:'media/award/film.mp4',p:'media/award/film.webp'},{v:'media/award/phones.mp4',p:'media/award/phones.webp'},{v:'media/award/trophy.mp4',p:'media/award/trophy.webp'}] },
+    m:[{v:'media/award/walk.mp4?v=2',p:'media/award/walk.webp?v=2'},{v:'media/award/film.mp4?v=2',p:'media/award/film.webp?v=2'},{v:'media/award/phones.mp4?v=2',p:'media/award/phones.webp?v=2'},{v:'media/award/trophy.mp4?v=2',p:'media/award/trophy.webp?v=2'}] },
 ];
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
@@ -340,7 +355,7 @@ const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 /* スマホでは軽い動画・画像（media/s/<案件>-<ファイル名>）を使う。無ければ元のファイルに戻る */
 const PHONE = matchMedia('(max-width:760px),(max-height:480px)').matches, SD = 'media/s/';
-const small = (s, p) => PHONE ? SD + s + '-' + p.split('/').pop().split('.')[0] + (p.includes('.mp4') ? '.mp4' : '.webp') : U(p);
+const small = (s, p) => PHONE ? SD + s + '-' + p.split('/').pop().split('.')[0] + (p.includes('.mp4') ? '.mp4' : '.webp') + '?v=2' : U(p);
 const back = (el, p) => { if (PHONE) el.addEventListener('error', () => { if (el.src) el.src = U(p); }, { once: true }); return el; };
 /* 次に見そうな動画を、1本ずつ裏で読んでおく */
 const ready = new Map(); let queue = [], busy = null;
@@ -499,7 +514,8 @@ function showStrip(i) {
     strip.appendChild(el); return { el, vis: null };
   });
   strip.classList.remove('cut'); moveStrip(); void strip.offsetWidth; strip.classList.add('on');
-  clearTimeout(uT); uT = setTimeout(() => { if (sIdx === i) cards[i].el.classList.add('under'); }, 240);   // 帯の裏のカードは隠す
+  const under = () => { if (sIdx !== i) return; const f = sItems[0].el; if (f.tagName === 'VIDEO' ? f.readyState > 1 : f.complete) cards[i].el.classList.add('under'); else uT = setTimeout(under, 200); };
+  clearTimeout(uT); uT = setTimeout(under, 240);   // 帯の裏のカードは隠す
 }
 function clearStrip() { sItems.forEach(o => { if (o.el.tagName === 'VIDEO') { o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } }); sItems = []; strip.textContent = ''; sIdx = -1; }
 let sT, uT;
