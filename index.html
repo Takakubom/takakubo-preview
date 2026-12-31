@@ -16,7 +16,7 @@
   --fg:#f3f3f0;
   --mute:#8d8d88;
   --w:600px; --h:424px; --R:1500px; --P:1500px;
-  --head:64px; --hud:128px;
+  --head:64px; --hud:100px;
   --pad:clamp(18px,4vw,56px);
   --sans:"Inter","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -79,8 +79,6 @@ body.v .strip{width:100%;top:var(--mid)}
 body.loading .hud{opacity:0}
 .hud h2{font-size:14px;font-weight:700;letter-spacing:.05em}
 .desc{margin-top:3px;font-size:11.5px;line-height:1.6;color:#d6d6d2}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.tags span{font-size:10px;line-height:1;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.16);color:#f3f3f0}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -93,7 +91,7 @@ body.loading .gauge{opacity:0}
 .gauge button.on::before{background:var(--g)}
 
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
-body.v{--cap:100px;--mid:calc(50% - var(--cap) / 2)}
+body.v{--cap:74px;--mid:calc(50% - var(--cap) / 2)}
 body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px);mask-image:linear-gradient(transparent,#000 56px)}
 body.v .stage{perspective-origin:50% var(--mid)}
@@ -106,7 +104,6 @@ body.v .gauge{display:none}
   #hud{position:relative}
   .hud h2{font-size:13px}
   .desc{font-size:11px}
-  .tags span{font-size:9.5px}
   .brand{font-size:12px}
   .nav .cta{font-size:11px;padding:8px 14px}
   .index li .t{font-size:13px}
@@ -194,8 +191,7 @@ body.v:not(.loading) .hud{transition:none}
   <section class="hud" aria-live="polite">
     <div id="hud"><h2 id="hTitle"></h2>
     <button class="count" type="button" id="hCount" data-open-index></button>
-    <p class="desc" id="hDesc"></p>
-    <div class="tags" id="hTags"></div></div>
+    <p class="desc" id="hDesc"></p></div>
   </section>
   <nav class="gauge" id="gauge" aria-label="案件を選ぶ"></nav>
 </main>
@@ -205,8 +201,7 @@ body.v:not(.loading) .hud{transition:none}
   <div class="media" id="media"></div>
   <div class="d-ui d-bot">
     <div><h3 id="dTitle"></h3>
-    <p class="desc" id="dDesc"></p>
-    <div class="tags" id="dTags"></div></div>
+    <p class="desc" id="dDesc"></p></div>
     <div class="d-ctl">
       <a id="dLink">詳細を見る</a>
       <button type="button" id="dPrev" aria-label="前の実績">←</button>
@@ -303,11 +298,9 @@ const hudEl = document.querySelector('.hud');
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 const coverOf = w => U(w.m[0].p || w.m[0].i);
-let cw = 600, R = 1500, V = false, CAP = 100, SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
+let cw = 600, R = 1500, V = false, CAP = 74, SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
-
-function fillTags(el, w) { el.textContent = ''; w.t.forEach(t => { const s = document.createElement('span'); s.textContent = t; el.appendChild(s); }); }
 
 /* ---------- カードを並べる ---------- */
 const cards = W.map((w, i) => {
@@ -355,7 +348,7 @@ function layout() {
     // 縦のときは、下の案件を文字の高さ分だけ下げる
     const dy = V ? CAP * Math.max(0, Math.min(1, rel)) : 0;
     c.el.style.transform = `${dy ? `translateY(${dy.toFixed(1)}px) ` : ''}${V ? 'rotateX' : 'rotateY'}(${(rel * ANG * (V ? -1 : 1)).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
-    c.el.style.opacity = a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
+    c.el.style.opacity = V ? (a > 1.2 ? Math.max(0, (1.7 - a) * 2).toFixed(3) : '') : a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
   }
 }
 function frame(now) {
@@ -384,7 +377,7 @@ function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); }
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
-  $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; fillTags($('hTags'), w);
+  $('hTitle').textContent = w.n; $('hDesc').textContent = w.e;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
   [...$('gauge').children].forEach((b, j) => b.classList.toggle('on', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
@@ -499,7 +492,7 @@ addEventListener('keydown', e => {
 const detail = $('detail'), media = $('media');
 let dIdx = 0, sK = 0, slideT, swapping = false;
 function finalRect() {
-  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 220 : 142;
+  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 180 : 110;
   const ah = Math.max(140, vh - top - bot), w = Math.min(vw * .92, ah * RATIO), h = w / RATIO;
   return { left: (vw - w) / 2, top: top + (ah - h) / 2, width: w, height: h };
 }
@@ -512,7 +505,7 @@ function buildDetail(i, k0 = 0) {
   dIdx = i; const w = W[i];
   $('dTitle').textContent = w.n;
   $('dLink').href = w.u || `${BASE}/works/${w.s}/`; $('dLink').textContent = w.u ? 'サイトを見る' : '詳細を見る';
-  $('dDesc').textContent = w.e; fillTags($('dTags'), w);
+  $('dDesc').textContent = w.e;
   media.querySelectorAll('.slide').forEach(s => s.remove());
   showSlide(k0, true);
   hiddenIdx = i; dirty = true;
