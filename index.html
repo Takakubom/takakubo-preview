@@ -146,6 +146,18 @@ body.det .head{background:linear-gradient(#0a0a0a 55%,rgba(10,10,10,0))}
 body.det .burger i:first-child{transform:rotate(45deg)}
 body.det .burger i:last-child{transform:rotate(-45deg)}
 
+/* ---------- スマホの下に浮かぶボタン ---------- */
+.tabs{display:none}
+body.v .tabs{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(100% - 32px,400px);z-index:65;display:flex;padding:4px;border-radius:99px;transform:translateX(-50%);
+  background:rgba(28,28,30,.5);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),0 8px 28px rgba(0,0,0,.3);transition:opacity .6s ease .3s}
+body.v.loading .tabs{opacity:0;pointer-events:none}
+.tabs>*{flex:1 1 0;min-width:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:99px;color:#fff;font-size:9px;line-height:1;letter-spacing:.02em;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.tabs>*:active{background:rgba(255,255,255,.12)}
+.tabs .now{background:rgba(255,255,255,.14)}
+.tabs .cta{color:var(--g)}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
+
 /* ---------- メニュー（リンク＋実績一覧） ---------- */
 .index{position:fixed;inset:0;z-index:60;background:#050505;overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .3s ease}
 .index[hidden]{display:none}
@@ -214,6 +226,12 @@ body.det .burger i:last-child{transform:rotate(-45deg)}
   </article>
 </div>
 
+<nav class="tabs" aria-label="ショートカット">
+  <button type="button" class="now" id="tabWorks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="8.5" rx="1.5"/><path d="M6.5 4.5h11M6.5 20h11"/></svg>実績</button>
+  <a class="cta" href="https://takakubomasahiro.com/contact/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7.5 7.5 5.7 7.5-5.7"/></svg>相談する</a>
+  <a href="https://takakubomasahiro.com/#talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.7 0 8.5 3.2 8.5 7.2s-3.8 7.2-8.5 7.2c-1 0-2-.2-2.9-.4L4.8 20l1-3.4c-1.4-1.3-2.3-3-2.3-4.900 0-4 3.800-7.200 8.500-7.200Z"/><path d="M8.500 11.700h.01M12 11.700h.01M15.500 11.700h.01" stroke-width="2"/></svg>まずは話す</a>
+  <a href="https://takakubomasahiro.com/faq/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.700a2.400 2.400 0 1 1 3.600 2.100c-.9.5-1.300 1-1.300 1.900M12 16.500h.01"/></svg>よくあるご質問</a>
+</nav>
 <div class="index" id="index" hidden role="dialog" aria-modal="true" aria-label="実績一覧">
   <div class="index-in">
     <nav aria-label="メニュー">
@@ -575,6 +593,9 @@ function openIndex(works) {
 }
 function closeIndex() { if (mode !== 'index') return; mode = 'ring'; document.body.classList.remove('menu'); $('burger').setAttribute('aria-expanded', 'false'); index.classList.remove('on'); setTimeout(() => index.hidden = true, 360); }
 document.querySelectorAll('[data-open-index]').forEach(b => b.addEventListener('click', () => mode === 'index' ? closeIndex() : openIndex(b.id === 'hCount')));
+
+/* 下のボタン「実績」：説明ページや一覧からは一番手前に戻る。すでにトップなら案件の一覧を開く */
+$('tabWorks').addEventListener('click', () => { if (mode === 'detail') closeDetail(); else if (mode === 'index') closeIndex(); else openIndex(true); });
 
 /* ---------- オープニング ---------- */
 size(); layout(); requestAnimationFrame(frame);
