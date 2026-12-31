@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bg .top img,.bg .top video{object-position:50% 14%}
 .bg video.ok{opacity:1}
 @keyframes drift{to{transform:scale(1.12)}}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.55),rgba(5,5,5,.08) 22%,rgba(5,5,5,.08) 62%,rgba(5,5,5,.72))}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.85),rgba(5,5,5,.08) 28%,rgba(5,5,5,.08) 60%,rgba(5,5,5,.92))}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
@@ -103,10 +103,10 @@ body.loading .gauge{opacity:0}
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:54px;--dn:32px;--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
-body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent)}
+body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 60px,#000 140px,#000 calc(100% - 140px),rgba(0,0,0,.35) calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 60px,#000 140px,#000 calc(100% - 140px),rgba(0,0,0,.35) calc(100% - 60px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
-body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.15) 18%,rgba(5,5,5,.14) 80%,#050505)}
+body.v .bg::after{background:linear-gradient(#050505 4%,rgba(5,5,5,.6) 15%,rgba(5,5,5,.14) 30%,rgba(5,5,5,.14) 70%,rgba(5,5,5,.6) 85%,#050505 96%)}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
@@ -119,31 +119,28 @@ body.v .gauge{display:none}
   .hud h2{padding-right:64px}
 }
 body.v:not(.loading) .hud{transition:none}
-.media{touch-action:none}
 
-/* ---------- 全画面ビュー ---------- */
-.detail{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,0);transition:background .6s ease,backdrop-filter .6s ease}
+/* ---------- 説明ページ（見出し・説明文・画像を縦に並べる） ---------- */
+.detail{position:fixed;inset:0;z-index:50;background:#0a0a0a;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .4s ease}
 .detail[hidden]{display:none}
-.detail.on{background:rgba(5,5,5,.78);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
-.media{position:absolute;overflow:hidden;background:#0c0c0c;transform-origin:0 0;transition:transform .72s var(--ease);cursor:pointer}
-.media .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .65s ease}
-.media .slide.on{opacity:1}
-.media .slide.now{transition:none}
-.media.swap{animation:swap .52s ease}
-@keyframes swap{
-  0%,100%{filter:none;transform:none}
-  45%,55%{filter:blur(12px) brightness(1.5) saturate(1.7) drop-shadow(10px 0 0 rgba(255,0,70,.55)) drop-shadow(-10px 0 0 rgba(0,210,255,.55));transform:scale(1.03) skewX(-2deg)}
-}
-.d-ui{opacity:0;transition:opacity .5s ease}
-.detail.on .d-ui{opacity:1;transition-delay:.35s}
+.detail.on{opacity:1}
 .detail:focus,.card:focus{outline:none}
-.d-bot{position:absolute;left:var(--pad);right:var(--pad);bottom:26px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px}
-.d-bot h3{font-size:12px;font-weight:400;letter-spacing:.03em;line-height:1.6}
-.d-ctl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}
-.d-ctl a{margin-right:12px}
-.d-ctl button{width:44px;height:44px;font-size:18px}
-.d-ctl a:hover,.d-ctl button:hover{color:var(--g)}
-@media (max-width:860px){.d-bot{flex-direction:column;align-items:stretch}.d-ctl a{margin-right:auto}}
+.d-in{width:min(100% - var(--pad) * 2,760px);margin:0 auto;padding:calc(var(--head) + clamp(28px,5vw,64px)) 0 clamp(72px,10vw,120px);transform:translateY(28px);transition:transform .7s var(--ease)}
+.detail.on .d-in{transform:none}
+.d-in h2{font-size:clamp(16px,1.3vw + 11px,19px);font-weight:500;line-height:1.75;letter-spacing:.02em}
+.d-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding:0;list-style:none}
+.d-tags li{padding:3px 10px;border-radius:99px;background:#1d1d1f;color:#b9b9b4;font-size:10px;line-height:1.6;letter-spacing:.04em}
+.d-url{display:inline-block;margin-top:14px;padding:6px 0;font-size:11px;letter-spacing:.06em;color:var(--g)}
+.d-url[hidden]{display:none}
+.d-body{display:grid;gap:14px;margin-top:20px;font-size:13px;line-height:2.1;color:#cfcfca;overflow-wrap:anywhere}
+.d-body a{text-decoration:underline;text-underline-offset:.3em}
+.d-gal{display:grid;gap:clamp(18px,2.4vw,36px);margin-top:clamp(32px,5vw,56px)}
+.d-gal>*{display:block;width:100%;height:auto;background:#161617}
+.d-gal video{cursor:pointer}
+@media (max-width:860px){.d-body{font-size:12px}}
+body.det .head{background:linear-gradient(#0a0a0a 55%,rgba(10,10,10,0))}
+body.det .burger i:first-child{transform:rotate(45deg)}
+body.det .burger i:last-child{transform:rotate(-45deg)}
 
 /* ---------- メニュー（リンク＋実績一覧） ---------- */
 .index{position:fixed;inset:0;z-index:60;background:#050505;overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .3s ease}
@@ -202,23 +199,17 @@ body.v:not(.loading) .hud{transition:none}
   <nav class="gauge" id="gauge" aria-label="案件を選ぶ"></nav>
 </main>
 
-<!-- 全画面ビュー -->
-<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="実績の詳細" tabindex="-1">
-  <div class="media" id="media"></div>
-  <div class="d-ui d-bot">
-    <div><h3 id="dTitle"></h3>
-    <p class="desc" id="dDesc"></p>
-    <p class="desc en" id="dEn" lang="en"></p></div>
-    <div class="d-ctl">
-      <a id="dLink">詳細を見る</a>
-      <button type="button" id="dPrev" aria-label="前の実績">←</button>
-      <button type="button" id="dNext" aria-label="次の実績">→</button>
-      <button type="button" id="dClose" aria-label="閉じる">×</button>
-    </div>
-  </div>
+<!-- 説明ページ -->
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="実績の説明" tabindex="-1">
+  <article class="d-in">
+    <h2 id="dTitle"></h2>
+    <ul class="d-tags" id="dTags"></ul>
+    <a class="d-url" id="dUrl" target="_blank" rel="noopener"></a>
+    <div class="d-body" id="dBody"></div>
+    <div class="d-gal" id="dGal"></div>
+  </article>
 </div>
 
-<!-- 実績一覧（スマホではメニュー兼用） -->
 <div class="index" id="index" hidden role="dialog" aria-modal="true" aria-label="実績一覧">
   <div class="index-in">
     <nav aria-label="メニュー">
@@ -244,6 +235,7 @@ body.v:not(.loading) .hud{transition:none}
 })();
 </script>
 
+<script src="works.js"></script>
 <script>
 /* ============================================================
    実績データ：いまの本番サイト（takakubomasahiro.com）の画像・動画をそのまま参照しています。
@@ -345,7 +337,6 @@ function size() {
   st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
   st.setProperty('--R', R + 'px'); st.setProperty('--P', cw * 2.4 + 'px');
   dirty = true;
-  if (mode === 'detail') placeMedia();
 }
 addEventListener('resize', size);
 
@@ -510,97 +501,56 @@ addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(settled - 1);
     else if (e.key === 'Enter' && !e.target.closest('a,button')) openDetail();
   } else if (mode === 'detail') {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepDetail(1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepDetail(-1);
+    if (e.key === 'ArrowRight') stepDetail(1); else if (e.key === 'ArrowLeft') stepDetail(-1);
   }
 });
 
-/* ---------- 全画面ビュー ---------- */
-const detail = $('detail'), media = $('media');
-let dIdx = 0, sK = 0, slideT, swapping = false;
-function finalRect() {
-  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 198 : 124;
-  const ah = Math.max(140, vh - top - bot), w = Math.min(vw * .92, ah * RATIO), h = w / RATIO;
-  return { left: (vw - w) / 2, top: top + (ah - h) / 2, width: w, height: h };
+/* ---------- 説明ページ ---------- */
+const detail = $('detail'), dGal = $('dGal');
+let dIdx = 0, dT;
+const dIO = new IntersectionObserver(es => es.forEach(e => {   // 見えている動画だけ動かす
+  const v = e.target; if (v.dataset.stop) return; e.isIntersecting && !reduce ? v.play().catch(() => {}) : v.pause();
+}), { root: detail, threshold: .25 });
+function clearGal() { dGal.querySelectorAll('video').forEach(v => { dIO.unobserve(v); v.pause(); v.removeAttribute('src'); v.load(); }); dGal.textContent = ''; }
+function buildDetail(i) {
+  dIdx = i; const w = W[i], d = D[w.s]; clearGal();
+  $('dTitle').textContent = d.t; $('dBody').innerHTML = d.b;
+  $('dTags').replaceChildren(...d.g.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  const u = $('dUrl'); u.hidden = !d.u; if (d.u) { u.href = d.u; u.textContent = d.u.replace(/^https?:\/\//, '').replace(/\/$/, '') + ' ↗'; }
+  d.m.forEach((m, k) => {
+    const el = document.createElement(m.v ? 'video' : 'img'); el.style.aspectRatio = m.w + '/' + m.h;
+    if (m.v) {
+      el.muted = el.loop = el.playsInline = true; el.preload = m.p ? 'none' : 'metadata'; if (m.p) el.poster = U(m.p); el.src = U(m.v);
+      el.addEventListener('click', () => { if (el.paused) { delete el.dataset.stop; el.play().catch(() => {}); } else { el.dataset.stop = 1; el.pause(); } });
+      dIO.observe(el);
+    } else {
+      el.alt = `${w.n} 制作物 ${k + 1}`; el.decoding = 'async'; if (k > 1) el.loading = 'lazy';
+      if (m.ss) { el.sizes = '(min-width:860px) 760px, 92vw'; el.srcset = m.ss.split(', ').map(x => BASE + x).join(', '); }
+      el.src = U(m.i);
+    }
+    dGal.appendChild(el);
+  });
+  detail.scrollTop = 0;
 }
-function placeMedia() { const F = finalRect(); Object.assign(media.style, { left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px' }); return F; }
-function fromCard(F) {
-  const c = cards[dIdx].el.getBoundingClientRect();
-  return `translate(${c.left - F.left}px,${c.top - F.top}px) scale(${c.width / F.width},${c.height / F.height})`;
-}
-function buildDetail(i, k0 = 0) {
-  dIdx = i; const w = W[i];
-  $('dTitle').textContent = w.n;
-  $('dLink').href = w.u || `${BASE}/works/${w.s}/`; $('dLink').textContent = w.u ? 'サイトを見る' : '詳細を見る';
-  $('dDesc').textContent = w.e; $('dEn').textContent = w.en;
-  media.querySelectorAll('.slide').forEach(s => s.remove());
-  showSlide(k0, true);
-  hiddenIdx = i; dirty = true;
-}
-function showSlide(k, instant) {
-  const w = W[dIdx], m = w.m[k]; sK = k;
-  const old = [...media.querySelectorAll('.slide')];
-  let el;
-  if (m.v) { el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.poster = U(m.p); el.src = U(m.v); el.play().catch(() => {}); }
-  else { el = new Image(); el.alt = ''; el.decoding = 'async'; el.src = U(m.i); }
-  el.className = 'slide'; el.draggable = false; media.appendChild(el);
-  const kill = () => old.forEach(o => { if (o.tagName === 'VIDEO') o.pause(); o.remove(); });
-  if (instant) { el.classList.add('on', 'now'); kill(); }
-  else {
-    const on = () => { el.classList.add('on'); setTimeout(kill, 700); };
-    if (m.v || el.complete) requestAnimationFrame(() => requestAnimationFrame(on)); else { el.onload = on; el.onerror = on; }
-  }
-  clearTimeout(slideT);
-  if (w.m.length > 1 && !reduce) slideT = setTimeout(() => { if (mode === 'detail') showSlide((sK + 1) % w.m.length); }, m.ms || 5000);
-}
-let sw = null, swiped = false;                       // 全画面表示はスワイプで前後の案件へ
-media.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY }; swiped = false; });
-addEventListener('pointerup', e => {
-  if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; sw = null;
-  if (mode === 'detail' && Math.abs(d) > 45) { swiped = true; stepDetail(d < 0 ? 1 : -1); }
-});
-media.addEventListener('click', () => { if (!swiped && mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
-
+function bgPlay(on) { document.querySelectorAll('.bg video').forEach(v => on ? v.play().catch(() => {}) : v.pause()); }
 function openDetail() {
   if (mode !== 'ring') return;
-  const i = mod(settled, N);
-  const k0 = sIdx === i && sItems.length ? mod(Math.round(sOff / cw), sItems.length) : 0;   // いま中央に見えている1枚から開く
-  mode = 'detail'; hideStrip(true);
-  detail.hidden = false;
-  const F = placeMedia(); dIdx = i;
-  media.style.transition = 'none'; media.style.transform = fromCard(F);
-  buildDetail(i, k0);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    media.style.transition = ''; media.style.transform = 'none'; detail.classList.add('on');
-  }));
-  detail.focus({ preventScroll: true });
+  clearTimeout(dT); mode = 'detail'; hideStrip(); detail.hidden = false; buildDetail(mod(settled, N)); void detail.offsetWidth;
+  detail.classList.add('on'); document.body.classList.add('det'); $('burger').setAttribute('aria-label', '閉じる');
+  history.pushState({ detail: 1 }, ''); detail.focus({ preventScroll: true });
+  setTimeout(() => { if (mode === 'detail') bgPlay(false); }, 450);
 }
-function closeDetail() {
+function closeDetail() {   // ブラウザの「戻る」でも閉じる
   if (mode !== 'detail') return;
-  mode = 'closing';
-  if (sK !== 0) showSlide(0, true);
-  clearTimeout(slideT);
-  media.style.transform = fromCard(finalRect());
-  detail.classList.remove('on');
-  setTimeout(() => {
-    detail.hidden = true; hiddenIdx = -1; dirty = true; if (mode === 'closing') mode = 'ring';
-    media.querySelectorAll('.slide').forEach(s => { if (s.tagName === 'VIDEO') s.pause(); s.remove(); });
-    cards[dIdx].el.focus({ preventScroll: true });
-  }, reduce ? 0 : 740);
+  if (history.state && history.state.detail) history.back(); else hideDetail();
 }
-function stepDetail(dir) {
-  if (mode !== 'detail' || swapping) return;
-  swapping = true; go(settled + dir);
-  const ni = mod(dIdx + dir, N);
-  if (reduce) { buildDetail(ni); swapping = false; return; }
-  media.classList.add('swap');
-  setTimeout(() => buildDetail(ni), 235);
-  setTimeout(() => { media.classList.remove('swap'); swapping = false; }, 540);
+function hideDetail() {
+  if (mode !== 'detail') return;
+  mode = 'ring'; bgPlay(true); detail.classList.remove('on'); document.body.classList.remove('det'); $('burger').setAttribute('aria-label', 'メニュー');
+  dT = setTimeout(() => { detail.hidden = true; clearGal(); cards[act].el.focus({ preventScroll: true }); }, reduce ? 0 : 420);
 }
-$('dClose').addEventListener('click', closeDetail);
-$('dPrev').addEventListener('click', () => stepDetail(-1));
-$('dNext').addEventListener('click', () => stepDetail(1));
-detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
+addEventListener('popstate', hideDetail);
+function stepDetail(dir) { if (mode !== 'detail') return; go(settled + dir); buildDetail(mod(settled, N)); }
 
 /* ---------- 実績一覧 ---------- */
 const index = $('index'), iList = $('iList');
@@ -611,7 +561,7 @@ W.forEach((w, i) => {
   li.appendChild(b); iList.appendChild(li);
 });
 function openIndex(works) {
-  if (mode === 'detail') closeDetail();
+  if (mode === 'detail') return closeDetail();
   if (mode === 'index' || mode === 'intro') return;
   mode = 'index'; index.classList.toggle('works', !!works); index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); document.body.classList.add('menu'); $('burger').setAttribute('aria-expanded', 'true');
 }
