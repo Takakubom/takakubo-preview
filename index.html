@@ -313,7 +313,7 @@ let cw = 600, R = 1500, V = false, UP = 54, DN = 32,   // UP・DN = 画像の上
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
-const SL = 10, BEND = 78;   // 短冊の数、前後のカードの曲がり具合（度）
+const SL = 10, BEND = 42;   // 短冊の数、前後のカードの曲がり具合（度）
 
 /* ---------- カードを並べる ---------- */
 const cards = W.map((w, i) => {
