@@ -40,11 +40,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bg video{opacity:0;transition:opacity .5s ease}
 .bg video.ok{opacity:1}
 @keyframes drift{to{transform:scale(1.12)}}
-.bg::after{content:"";position:absolute;inset:0;background:rgba(5,5,5,.28)}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.6),rgba(5,5,5,.12) 22%,rgba(5,5,5,.12) 60%,rgba(5,5,5,.78))}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
-.brand{text-shadow:0 0 10px rgba(0,0,0,.45);display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
+.brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
 .burger{position:relative;width:44px;height:44px;margin-right:-11px;color:var(--g)}
 .burger i{position:absolute;left:11px;right:11px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .35s var(--ease)}
 .burger i:first-child{transform:translateY(-4px)}
@@ -98,9 +98,10 @@ body.loading .gauge{opacity:0}
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:54px;--dn:32px;--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
-body.v .stage-wrap{bottom:0;}
+body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
+body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.3) 18%,rgba(5,5,5,.28) 78%,#050505)}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
