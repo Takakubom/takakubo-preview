@@ -275,7 +275,7 @@ const W = [
   { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
   { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
-    m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp'},{i:'media/moonmade/01.webp?2'},{i:'media/moonmade/03.webp?2'},{i:'media/moonmade/04.webp?2'},{i:'media/moonmade/07.webp?2'},{i:'media/moonmade/05.webp?2'},{i:'media/moonmade/02.webp?2'},{i:'media/moonmade/06.webp?2'}] },
+    m:[{v:'media/moonmade/intro.mp4',p:'media/moonmade/intro.webp'},{i:'media/moonmade/01.webp?2'},{i:'media/moonmade/03.webp?2'},{i:'media/moonmade/04.webp?2'},{i:'media/moonmade/07.webp?2'},{i:'media/moonmade/05.webp?2'},{i:'media/moonmade/02.webp?2'},{i:'media/moonmade/06.webp?2'}] },
   { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
     m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp'},{v:'media/tyny/guitar.mp4',p:'media/tyny/guitar.webp'},{i:'media/tyny/03.webp?2'},{i:'media/tyny/phone.webp'},{i:'media/tyny/02.webp?2'},{i:'media/tyny/04.webp'}] },
   { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
@@ -316,6 +316,7 @@ const W = [
 const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c'];
 /* 上下の端の色：背景の色を暗くしたもの（iPhone の時計まわり・下のバーの後ろもこの色になる） */
 const TONE = {'20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#172619', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#361216', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#182f34', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'mgg': '#282527', 'moonmade': '#2a2622', 'okinawa-massaman': '#372915', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
+const HOLD = { moonmade: 2600 };   // 横に動き出すまで待つ時間（起動アニメーションを真ん中で見せる）
 const BG_DIM = { moonmade: .75, award: .56, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .78, 'inoue-olive': .75, samansa: .84, mgg: .76, 'okinawa-massaman': .72, 'meet-tree': .84 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
@@ -450,7 +451,7 @@ function setActive(a) {
 /* 止まったら、その案件の画像・動画を本番サイトのように横へ流す */
 const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, sRamp = 0, last = 0;
 function showStrip(i) {
-  clearStrip(); sIdx = i; sOff = 0; sHold = 0; sRamp = 0;
+  clearStrip(); sIdx = i; sOff = 0; sHold = HOLD[W[i].s] || 0; sRamp = 0;
   sItems = W[i].m.map(m => {
     const el = document.createElement(m.v ? 'video' : 'img');
     if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'none'; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
