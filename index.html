@@ -93,6 +93,8 @@ body.v .strip{width:100%;top:var(--mid)}
 .s-body{position:relative;flex:1;min-height:0;background:#101010 center/cover no-repeat}
 .s-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s ease;background:#fff}
 .s-body iframe.ok{opacity:1}
+.s-shots{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#101010}
+.s-shots>*{display:block;width:100%;aspect-ratio:1000/706;object-fit:cover}
 
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);transform:translateX(-50%);z-index:20;pointer-events:none;transition:opacity .8s ease .3s}   /* 説明は画像の上、見出しは画像の下 */
@@ -277,7 +279,7 @@ const W = [
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
   { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', site:true,
     m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp',ms:11400},{i:'media/moonmade/01.webp'},{i:'media/moonmade/02.webp'},{i:'media/moonmade/03.webp'},{i:'media/moonmade/04.webp'},{i:'media/moonmade/05.webp'}] },
-  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/', site:true,
+  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/', site:'shots',
     m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp',ms:13800},{i:'media/tyny/01.webp'},{i:'media/tyny/02.webp'},{i:'media/tyny/03.webp'}] },
   { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
     m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
@@ -585,10 +587,20 @@ media.addEventListener('click', () => { if (!swiped && mode === 'detail' && W[dI
 /* ---------- Webサイトの案件：本物のサイトを窓で開く ---------- */
 const site = $('site'), sBody = $('sBody'); let siteT;
 function openSite(i) {
-  const w = W[i], f = document.createElement('iframe'); clearTimeout(siteT); mode = 'site';
+  const w = W[i]; clearTimeout(siteT); mode = 'site';
   $('sLink').href = w.u; $('sLink').textContent = new URL(w.u).host + ' ↗';
   sBody.textContent = ''; sBody.style.backgroundImage = `url(${U(w.m[0].p)})`;
-  f.title = w.n + ' のサイト'; f.onload = () => f.classList.add('ok'); f.src = w.u; sBody.appendChild(f);
+  if (w.site === 'shots') {   // 埋め込みを禁止しているサイトは、動画と画面を縦に並べて見せる
+    const d = document.createElement('div'); d.className = 's-shots';
+    w.m.forEach(m => {
+      const el = document.createElement(m.v ? 'video' : 'img');
+      if (m.v) { el.muted = el.loop = el.autoplay = el.playsInline = true; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
+      d.appendChild(el); if (m.v) el.play().catch(() => {});
+    });
+    sBody.appendChild(d);
+  } else {
+    const f = document.createElement('iframe'); f.title = w.n + ' のサイト'; f.onload = () => f.classList.add('ok'); f.src = w.u; sBody.appendChild(f);
+  }
   site.hidden = false; void site.offsetWidth; site.classList.add('on'); site.focus({ preventScroll: true });
 }
 function closeSite() {
