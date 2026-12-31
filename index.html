@@ -285,7 +285,7 @@ const W = [
   { s:'20cinema', n:'20分シネマ', e:'ショート映画を劇場で上映する企画', en:'Short films on the big screen', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
     m:[{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
   { s:'root-c', n:'root C', e:'次世代カフェ、スマートコーヒースタンド', en:'A next-generation smart coffee stand', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
-    m:[{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
+    m:[{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
   { s:'ishikawa-kazuya', n:'いしかわかずや', e:'SNS総フォロワー40万人のアイデアクリエイター', en:'An idea creator with 400,000 followers', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
     m:[{i:A+'00.MlFn98Hv_cTM3p.webp'},{i:A+'03.DVbPsntI_Z16Fn2h.webp'},{v:'/works/ishikawa-kazuya/02.mp4',p:A+'video-01.1MahEDax.webp'},{i:A+'02.CIW0ghxQ_IGEnr.webp'},{i:A+'04.B1wNt2HI_Z10qr5r.webp'}] },
   { s:'b-melo', n:'B MELO', e:'弦楽器演奏者用、錆び（サビ）前のハンドケア', en:'Pre-rust hand care for string players', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
@@ -320,7 +320,8 @@ const HOLD = { moonmade: 2600 };   // 横に動き出すまで待つ時間（起
 const BG_DIM = { moonmade: .75, award: .56, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .78, 'inoue-olive': .75, samansa: .84, mgg: .76, 'okinawa-massaman': .72, 'meet-tree': .84 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
-W.forEach(w => { const k = w.m.findIndex(x => x.v); if (k > 0) w.m.unshift(w.m.splice(k, 1)[0]); });
+const KEEP = ['root-c'];   // 書いた順のまま出す案件（1枚目を画像にしたいもの）
+W.forEach(w => { if (KEEP.includes(w.s)) return; const k = w.m.findIndex(x => x.v); if (k > 0) w.m.unshift(w.m.splice(k, 1)[0]); });
 
 /* ---------- 基本 ---------- */
 const N = W.length, RATIO = 1000 / 706, ANG = 28;          // ANG = 隣り合うカードの角度
