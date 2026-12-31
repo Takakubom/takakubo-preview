@@ -607,7 +607,7 @@ function start() {   // トップを動かし始める
   mode = 'ring'; document.body.classList.remove('opening');
   let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
 }
-/* 起動：緑の画面に打ち込み → 画像が前の画像の上に高速で不規則に重なる → 最後の1枚が真ん中の案件に収まる */
+/* 起動：緑の画面に打ち込み → 画像が前の画像の上に高速で不規則に重なる → 最後の1枚が真ん中の案件の位置に重なり、周りが消える */
 const PILE = 24;   // 枚数
 (async () => {
   const intro = $('intro'), body = document.body;
@@ -635,14 +635,13 @@ const PILE = 24;   // 枚数
   });
   if (!last.ready) { await wait(t + 300); intro.classList.add('out'); start(); await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished; return box.remove(); }
   await wait(t);
-  const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top;   // 真ん中の案件の位置
-  const S = Math.max(vw / w, vh / h) * 1.02, dy = vh / 2 - (y + h / 2), full = `translateY(${dy}px) scale(${S})`;
-  Object.assign(last.style, { left: (vw - w) / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); box.appendChild(last);
-  last.style.visibility = 'visible';
-  await last.animate([{ transform: `translateY(${dy}px) scale(${S * .8})` }, { transform: full }], { duration: 380, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
-  intro.classList.add('out'); seq.forEach(m => m.remove());
+  // 最後の1枚は、真ん中の案件とまったく同じ位置・大きさで重ねる
+  const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top;
+  Object.assign(last.style, { left: (vw - w) / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px', visibility: 'visible' }); box.appendChild(last);
   pos = target; dirty = true;
-  await last.animate([{ transform: full }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
+  await last.animate([{ transform: 'scale(.86)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
+  intro.classList.add('out');
+  for (const m of seq.reverse()) { m.remove(); await wait(26); }   // 上から順にパラパラと消えて、トップが現れる
   start();
   await wait(260); box.remove();
 })();
