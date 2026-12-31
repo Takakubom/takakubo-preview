@@ -85,8 +85,8 @@ body.v .strip{width:100%;top:var(--mid)}
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);transform:translateX(-50%);z-index:20;pointer-events:none;transition:opacity .8s ease .3s}   /* 説明は画像の上、見出しは画像の下 */
 #hud{position:relative;height:var(--h)}
-.h-top{position:absolute;left:0;right:0;bottom:calc(100% + 9px * var(--u))}
-.h-bot{position:absolute;left:0;right:0;top:calc(100% + 9px * var(--u))}
+.h-top{position:absolute;left:0;right:0;bottom:calc(100% + 20px * var(--u))}
+.h-bot{position:absolute;left:0;right:0;top:calc(100% + 20px * var(--u))}
 body.loading .hud{opacity:0}
 .hud h2{font-size:calc(12px * var(--u));line-height:1.6;font-weight:400;letter-spacing:.05em}
 .desc{margin-top:1px;font-size:calc(12px * var(--u));line-height:1.6;color:#d6d6d2}
@@ -96,6 +96,12 @@ body.loading .hud{opacity:0}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+/* ---------- 真ん中の枠：手描きのような二重線。案件ごとに色が変わる ---------- */
+.frame{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);height:var(--h);transform:translateX(-50%);z-index:19;overflow:visible;pointer-events:none;transition:opacity .5s ease}
+.frame path{fill:none;stroke:var(--fc,#fff);stroke-width:calc(3px * var(--u));stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s ease}
+body.v .frame{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
+body.loading .frame,body.opening .frame{opacity:0}
+
 /* ---------- 案件数のゲージ ---------- */
 .gauge{position:fixed;left:50%;bottom:calc(var(--hud) / 2 - 12px * var(--u));width:min(220px * var(--u),46vw);height:calc(24px * var(--u));transform:translateX(-50%);z-index:21;display:flex;transition:opacity .8s ease .4s;
   background:linear-gradient(90deg,var(--g) calc(100% / var(--n)),transparent 0) var(--x,0) 50%/100% calc(2px * var(--u)) repeat-x,linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) 0 50%/100% 1px no-repeat}
@@ -103,7 +109,7 @@ body.loading .gauge{opacity:0}
 .gauge button{flex:1;height:100%}
 
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
-body.v{--up:calc(54px * var(--u));--dn:calc(32px * var(--u));--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
+body.v{--up:calc(63px * var(--u));--dn:calc(41px * var(--u));--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 60px,#000 130px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 60px,#000 130px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
@@ -223,7 +229,8 @@ body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:no
     <div class="strip" id="strip" aria-hidden="true"></div>
   </div>
 
-  <section class="hud" aria-live="polite">
+  <svg class="frame" id="frame" aria-hidden="true"><path/><path/></svg>
+    <section class="hud" aria-live="polite">
     <div id="hud">
       <div class="h-top"><p class="desc" id="hDesc"></p><p class="desc en" id="hEn" lang="en"></p></div>
       <div class="h-bot"><h2 id="hTitle"></h2><button class="count" type="button" id="hCount" data-open-index></button></div>
@@ -393,7 +400,7 @@ function size() {
   // UI = 文字・ロゴ・ゲージの倍率。1500×830 より大きい画面（縦長は 560×950 より大きいとき）で、画面に合わせて大きくする
   UI = Math.max(1, Math.min(2.4, wide ? Math.min(vw / 1500, vh / 830) : Math.min(vw / 560, vh / 950)));
   const low = wide ? (vh - 420) / 260 : 1, head = lerp(44, 64, low) * UI, foot = lerp(44, 72, low) * UI;   // 高さが足りない画面では上下の帯を薄く
-  UP = 54 * UI; DN = 32 * UI;
+  UP = 63 * UI; DN = 41 * UI;
   if (V) cw = Math.min(vw * .86, (vh - head - UP - DN) * .52 * RATIO);
   else {   // 横幅に占める割合。正方形に近いほど・幅が狭いほど大きく見せる
     const share = Math.max(.54 + Math.max(0, 1.6 - vw / vh) * .25, lerp(.72, .54, (vw - 700) / 400));
@@ -405,7 +412,7 @@ function size() {
   st.setProperty('--u', UI.toFixed(3)); st.setProperty('--head', head + 'px'); st.setProperty('--hud', foot + 'px');
   st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
   st.setProperty('--R', R + 'px'); st.setProperty('--P', cw * 2.4 + 'px');
-  gw = $('gauge').clientWidth; dirty = true;
+  gw = $('gauge').clientWidth; dirty = true; rollFrame();
 }
 addEventListener('resize', size);
 
@@ -413,6 +420,26 @@ addEventListener('resize', size);
 $('gauge').style.setProperty('--n', N);
 function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); }
 W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
+
+/* ---------- 真ん中の枠 ---------- */
+const LINE = ['#c6f500', '#8ab8ff', '#ff93ea', '#ff4a1c', '#5fe88a', '#ffe500', '#a98bff', '#ff2440'];   // 案件の順にくり返す
+const fr = $('frame'), rand = (a, b) => a + Math.random() * (b - a); let shape = [], fT = 0;
+function rollFrame() {   // 四隅と辺の途中の点を、外側へばらばらにずらした形を2本ぶん作る
+  const w = cw, h = cw / RATIO, A = (V ? 8 : 15) * UI, gap = Math.max(44, cw / 7);
+  shape = [0, 1].map(() => {
+    const p = [], side = (x0, y0, x1, y1, nx, ny) => {
+      const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / gap * rand(.8, 1.2))), c = rand(0, A * .7), e = rand(0, A * .7);
+      p.push([x0 + nx * c - Math.abs(ny) * Math.sign(x1 - x0) * e, y0 + ny * c - Math.abs(nx) * Math.sign(y1 - y0) * e]);
+      for (let k = 1; k < n; k++) { const t = (k + rand(-.32, .32)) / n, o = rand(-.2, 1) * A; p.push([x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o]); }
+    };
+    side(0, 0, w, 0, 0, -1); side(w, 0, w, h, 1, 0); side(w, h, 0, h, 0, 1); side(0, h, 0, 0, -1, 0); return p;
+  });
+  drawFrame();
+}
+function drawFrame() {   // 少しだけ震わせながら描く
+  const j = reduce ? 0 : 1.1 * UI;
+  shape.forEach((p, i) => fr.children[i].setAttribute('d', 'M' + p.map(q => (q[0] + rand(-j, j)).toFixed(1) + ' ' + (q[1] + rand(-j, j)).toFixed(1)).join('L') + 'Z'));
+}
 
 /* ---------- 毎フレームの描画 ---------- */
 function bendCard(c, deg) {   // 真ん中では平ら、離れるほど丸く
@@ -455,6 +482,7 @@ function frame(now) {
     if (a !== act) setActive(a);
     hudEl.style.opacity = V && mode !== 'intro' ? Math.max(0, 1 - Math.abs(pos - Math.round(pos)) * 10).toFixed(2) : '';
   }
+  if (!reduce && now - fT > 150 && (mode === 'ring')) { fT = now; drawFrame(); }
   stripTick(now || performance.now());
   requestAnimationFrame(frame);
 }
@@ -465,7 +493,7 @@ const calm = () => { clearTimeout(bgW); if (bgGo) { bgGo(); bgGo = null; } warm(
 function clearBg(L) { L.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); L.textContent = ''; }
 function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); }
-  act = a; const w = W[a]; cool(); bgGo = null; clearTimeout(bgW);
+  act = a; const w = W[a]; fr.style.setProperty('--fc', LINE[a % LINE.length]); rollFrame(); cool(); bgGo = null; clearTimeout(bgW);
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
