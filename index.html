@@ -118,14 +118,6 @@ body.v .gauge{display:none}
 body.v .hud h2,body.v .desc,body.v .d-bot h3{font-size:calc(11px * var(--u))}
 body.v .desc.en{font-size:calc(9.5px * var(--u))}
 body.v .brand{font-size:calc(13.2px * var(--u))}
-/* PC：上下の案件はぼかさない */
-body.v.pc .hud h2,body.v.pc .desc{font-size:calc(12px * var(--u))}
-body.v.pc .desc.en{font-size:calc(10.5px * var(--u))}
-body.v.pc .brand{font-size:calc(15.4px * var(--u))}
-body.v.pc .count{font-size:calc(12px * var(--u))}
-body.v.pc .stage-wrap{top:0;-webkit-mask-image:none;mask-image:none}   /* ヘッダーの分は引かず、画面のちょうど真ん中に */
-body.v.pc .hud{top:calc(50dvh + var(--shift) - var(--h) / 2)}
-body.v.pc .d-in{padding-bottom:clamp(72px,10vw,120px)}
 body.v .count{display:block;position:absolute;right:-10px;top:-12px;padding:12px 10px;font-size:calc(11px * var(--u));line-height:1.6;pointer-events:auto;cursor:pointer;letter-spacing:.04em;color:#f4f4f1;font-variant-numeric:tabular-nums}
 body.v .hud h2{padding-right:calc(64px * var(--u))}
 @media (max-width:860px){body:not(.v) .hud h2,body:not(.v) .desc{font-size:11px}body:not(.v) .desc.en{font-size:9.5px}body:not(.v) .brand{font-size:13.2px}}
@@ -167,17 +159,18 @@ body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px * var(--u))
 
 .index nav .sub{margin-top:14px;font-size:12px;color:#8d8d88}
 /* PC：同じボタンを、右上にアイコン＋文字で並べる。☰ は出さず、説明ページと一覧を開いているときだけ × を出す */
-body.v.pc .tabs{left:auto;bottom:auto;right:var(--pad);top:0;height:var(--head);width:auto;z-index:71;align-items:center;gap:calc(20px * var(--u));padding:0;border-radius:0;transform:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-body.v.pc .tabs>*{flex:none;flex-direction:row;height:calc(36px * var(--u));gap:calc(6px * var(--u));border-radius:0;background:none;font-size:calc(12px * var(--u));letter-spacing:.04em;transition:color .2s}
-body.v.pc .tabs>*:hover{color:var(--g)}
-body.v.pc .tabs svg{width:calc(18px * var(--u));height:calc(18px * var(--u));stroke-width:1.5}
-body.v.pc:is(.det,.menu) .tabs,body.v.pc:not(.det):not(.menu) .burger{display:none}
-@media (max-width:1180px){body.v.pc .tabs>*{font-size:0;gap:0}}   /* 幅が狭いときはアイコンだけ（上の案件と重ならないように） */
+body.pc .tabs{position:fixed;right:var(--pad);top:0;height:var(--head);z-index:71;display:flex;align-items:center;gap:calc(20px * var(--u));transition:opacity .6s ease .3s}
+body.pc.loading .tabs{opacity:0;pointer-events:none}
+body.pc .tabs>*{flex:none;flex-direction:row;height:calc(36px * var(--u));gap:calc(6px * var(--u));border-radius:0;background:none;font-size:calc(12px * var(--u));letter-spacing:.04em;transition:color .2s}
+body.pc .tabs>*:hover{color:var(--g)}
+body.pc .tabs svg{width:calc(18px * var(--u));height:calc(18px * var(--u));stroke-width:1.5}
+body.pc:is(.det,.menu) .tabs,body.pc:not(.det):not(.menu) .burger{display:none}
+@media (max-width:720px){body.pc .tabs>*{font-size:0;gap:0}}   /* 幅が狭いときはアイコンだけ */
 /* 一覧の下に、右上に置いていないリンクを出す */
-body.v.pc .index.works .index-in{display:flex;flex-direction:column}
-body.v.pc .index.works nav{display:flex;order:1;flex-direction:row;gap:24px;margin-top:28px}
-body.v.pc .index.works nav a{display:none}
-body.v.pc .index.works nav .more,body.v.pc .index.works nav .sub{display:block;margin:0;font-size:calc(12px * var(--u));color:#8d8d88}
+body.pc .index.works .index-in{display:flex;flex-direction:column}
+body.pc .index.works nav{display:flex;order:1;flex-direction:row;gap:24px;margin-top:28px}
+body.pc .index.works nav a{display:none}
+body.pc .index.works nav .more,body.pc .index.works nav .sub{display:block;margin:0;font-size:calc(12px * var(--u));color:#8d8d88}
 
 /* ---------- メニュー（リンク＋実績一覧） ---------- */
 .index{position:fixed;inset:0;z-index:60;background:#050505;overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .3s ease}
@@ -400,12 +393,12 @@ function loadCover(i) { const c = cards[i]; if (!c.sl[0].img.src) c.sl.forEach(o
 function size() {
   const vw = innerWidth, vh = innerHeight, st = document.documentElement.style, lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
   const wide = vw >= vh;
-  V = !wide || vh >= 480; document.body.classList.toggle('v', V); document.body.classList.toggle('pc', V && wide);   // PCもスマホも縦回転。高さがほとんどない画面（スマホ横持ち）だけ横回転
+  V = !wide; document.body.classList.toggle('v', V); document.body.classList.toggle('pc', wide && vh >= 480);   // 縦長の画面は上下に、横長の画面は左右に回る。pc = 右上にボタンを並べる画面（スマホの横持ちは除く）
   // UI = 文字・ロゴ・ゲージの倍率。1500×830 より大きい画面（縦長は 560×950 より大きいとき）で、画面に合わせて大きくする
   UI = Math.max(1, Math.min(2.4, wide ? Math.min(vw / 1500, vh / 830) : Math.min(vw / 560, vh / 950)));
   const low = wide ? (vh - 420) / 260 : 1, head = lerp(44, 64, low) * UI, foot = lerp(44, 72, low) * UI;   // 高さが足りない画面では上下の帯を薄く
   UP = 54 * UI; DN = 32 * UI;
-  if (V) cw = Math.min(vw * .86, (vh - head - UP - DN) * lerp(.52, .57, (vw / vh - .8) * 2) * RATIO);
+  if (V) cw = Math.min(vw * .86, (vh - head - UP - DN) * .52 * RATIO);
   else {   // 横幅に占める割合。正方形に近いほど・幅が狭いほど大きく見せる
     const share = Math.max(.54 + Math.max(0, 1.6 - vw / vh) * .25, lerp(.72, .54, (vw - 700) / 400));
     cw = Math.max(200, Math.min(vw * share, (vh - head - foot - 84 * UI) * RATIO));
