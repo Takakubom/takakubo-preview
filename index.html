@@ -645,10 +645,11 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
   const hole = k => { const a = vw / 2 - w / 2 * k, b = vw / 2 + w / 2 * k, c = y + h / 2 - h / 2 * k, d = y + h / 2 + h / 2 * k; return `polygon(0 0,${a}px 0,${a}px ${d}px,${b}px ${d}px,${b}px ${c}px,${a}px ${c}px,${a}px 0,100% 0,100% 100%,0 100%)`; };
   pos = target; dirty = true; pile.classList.add('bg-g'); intro.classList.add('out');
   seq.forEach(m => { if (m.tagName === 'VIDEO') m.pause(); });
-  // ピントが合うように：真ん中はぼけた状態からくっきり、周りはぼけながら消える
-  box.animate([{ clipPath: hole(.9) }, { clipPath: hole(1) }], { duration: 420, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  strip.animate([{ filter: 'blur(18px) brightness(1.25)' }, { filter: 'blur(14px) brightness(1.15)', offset: .22 }, { filter: 'blur(0px) brightness(1)' }], { duration: 820, easing: 'cubic-bezier(.4,0,.2,1)' });
-  await pile.animate([{ filter: 'blur(0px) brightness(1)', opacity: 1, transform: 'scale(1)' }, { filter: 'blur(9px) brightness(.8)', opacity: 1, offset: .45 }, { filter: 'blur(22px) brightness(.45)', opacity: 0, transform: 'scale(1.1)' }], { duration: 820, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).finished;
+  // 真ん中はやや大きく現れて、ピントが合いながら元の大きさに縮んで馴染む。周りはぼけながら消える
+  const BIG = 1.24, T = { duration: 1050, fill: 'both' }, pop = 'cubic-bezier(.1,.8,.2,1)', settle = 'cubic-bezier(.5,0,.12,1)', at = k => `translate(-50%,-50%) scale(${k})`;
+  box.animate([{ clipPath: hole(BIG * .9), easing: pop }, { clipPath: hole(BIG), offset: .2, easing: settle }, { clipPath: hole(1) }], T);
+  strip.animate([{ transform: at(BIG * .9), filter: 'blur(16px) brightness(1.2)', easing: pop }, { transform: at(BIG), filter: 'blur(12px) brightness(1.12)', offset: .2, easing: settle }, { transform: at(1), filter: 'blur(0px) brightness(1)' }], { duration: T.duration });
+  await pile.animate([{ filter: 'blur(0px) brightness(1)', opacity: 1, offset: 0 }, { filter: 'blur(3px) brightness(.92)', opacity: 1, offset: .22, easing: 'cubic-bezier(.4,0,.3,1)' }, { filter: 'blur(22px) brightness(.45)', opacity: 0, offset: .8 }, { filter: 'blur(22px) brightness(.45)', opacity: 0 }], T).finished;
   seq.forEach(m => { if (m.tagName === 'VIDEO') { m.removeAttribute('src'); m.load(); } });
   box.remove(); start();
 })();
