@@ -422,7 +422,10 @@ function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 
 W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
 
 /* ---------- 真ん中の枠 ---------- */
-const LINE = ['#c6f500', '#8ab8ff', '#ff93ea', '#ff4a1c', '#5fe88a', '#ffe500', '#a98bff', '#ff2440'];   // 案件の順にくり返す
+const LINE = {   // 枠の色。その案件の画像やロゴに使われている色（背景で見えるように少し明るくしたものもある）
+  samansa: '#c4f500', jittaikengata: '#aaccff', moonmade: '#e4f53f', tyny: '#f7a21b', inoli: '#a9dc9a', blacktag: '#ff7a14', '20cinema': '#ffd400',
+  'root-c': '#ff2a1a', 'ishikawa-kazuya': '#ffd900', 'b-melo': '#e8b09c', 'business-leather-factory': '#e23b32', 'meet-tree': '#7fb25a', 'inoue-olive': '#b9bdd6',
+  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#ff3b30', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
 const fr = $('frame'), rand = (a, b) => a + Math.random() * (b - a); let shape = [], fT = 0;
 function rollFrame() {   // 四隅と辺の途中の点を、外側へばらばらにずらした形を2本ぶん作る
   const w = cw, h = cw / RATIO, A = (V ? 8 : 15) * UI, gap = Math.max(44, cw / 7);
@@ -493,7 +496,7 @@ const calm = () => { clearTimeout(bgW); if (bgGo) { bgGo(); bgGo = null; } warm(
 function clearBg(L) { L.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); L.textContent = ''; }
 function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); }
-  act = a; const w = W[a]; fr.style.setProperty('--fc', LINE[a % LINE.length]); rollFrame(); cool(); bgGo = null; clearTimeout(bgW);
+  act = a; const w = W[a]; fr.style.setProperty('--fc', LINE[w.s] || '#fff'); rollFrame(); cool(); bgGo = null; clearTimeout(bgW);
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
