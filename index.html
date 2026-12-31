@@ -64,8 +64,6 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .card img.ok{opacity:1}
 .card video.ok{opacity:1}
 .card.act img,.card.act video{filter:none}
-.card::after{content:"";position:absolute;inset:0;z-index:2;border:2px solid var(--g);opacity:0;transition:opacity .35s ease}
-.card.act::after{opacity:1}
 .card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
 
 /* ---------- 止まった案件の画像・動画を横に流す帯 ---------- */
@@ -73,9 +71,7 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .strip.on{opacity:1;transition:opacity .5s ease}
 .strip.cut{transition:none;opacity:0}
 .strip>img,.strip>video{position:absolute;left:0;top:0;width:var(--w);height:var(--h);object-fit:cover;will-change:transform}
-.strip b{position:absolute;left:50%;top:0;width:var(--w);height:100%;margin-left:calc(var(--w) / -2);border:2px solid var(--g);z-index:2}
 body.v .strip{width:100%;top:var(--mid)}
-body.v .strip b{box-shadow:0 0 0 100vw rgba(5,5,5,.5)}
 
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
@@ -416,7 +412,6 @@ function showStrip(i) {
     if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'none'; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
     strip.appendChild(el); return { el, vis: null };
   });
-  strip.appendChild(document.createElement('b'));
   strip.classList.remove('cut'); moveStrip(); void strip.offsetWidth; strip.classList.add('on');
 }
 function clearStrip() { sItems.forEach(o => { if (o.el.tagName === 'VIDEO') { o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } }); sItems = []; strip.textContent = ''; sIdx = -1; }
