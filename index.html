@@ -315,8 +315,6 @@ const W = [
     m:[{i:A+'00.BgIER83e_G2vj.webp'},{i:A+'01.D5hOIjgA_SgRm0.webp'},{i:A+'02.Cp182gpn_bFJub.webp'},{i:A+'03.DVy9cC_-_fc9QC.webp'}] },
   { s:'meet-tree', n:'meet tree', e:'100年続く老舗木材会社発、ボトルリニューアル', en:'Bottle redesign for a century-old lumber firm', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
     m:[{i:A+'00.BT79EsUO_ZvjE2Y.webp'},{i:A+'01.CaJfHnk1_1QqwTg.webp'},{i:A+'02.Cs2QHTM0_2v5O0j.webp'},{i:A+'03.BPi4C3p9_Zzd05T.webp'}] },
-  { s:'scenet', n:'Scene T Studio', e:'映画のワンシーンをTシャツにするサービス', en:'Turning a scene from a film into a T-shirt', d:'映画のワンシーンをTシャツにするサービス「Scene T Studio」', t:['Webサイト'], u:'https://scenetstudio.com/',
-    m:[{v:'media/scenet/top.mp4',p:'media/scenet/top.webp'}] },
   { s:'inoue-olive', n:'井上オリーブ柑橘研究所', e:'農作物を科学する研究所のロゴ', en:'Logo for a lab bringing science to farming', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
     m:[{i:A+'00.BlD6KU5E_Z4yHdV.webp'},{i:A+'01.tiTrjdYX_Z1qCfSe.webp'},{i:A+'02.CqSZbTur_ZnMVkj.webp'},{i:A+'03.Bie-mpGH_brphP.webp'}] },
   { s:'aooo', n:'Aóoo', e:'美容室のロゴとネーミング', en:'Logo and naming for a hair salon', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
@@ -334,9 +332,9 @@ const W = [
 ];
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
-const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c', 'ishikawa-kazuya', 'scenet'];
+const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c', 'ishikawa-kazuya'];
 /* 上下の端の色：背景の色を暗くしたもの（iPhone の時計まわり・下のバーの後ろもこの色になる） */
-const TONE = {'scenet': '#17141f', 'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#2e2700', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
+const TONE = {'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#2e2700', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
 const BG_DIM = { moonmade: .75, custom: .6, award: .58, 'ga-technologies': .62, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .6, 'inoue-olive': .75, samansa: .84, 'meet-tree': .84 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
@@ -427,7 +425,7 @@ W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'butt
 const LINE = {   // 枠の色。その案件の画像やロゴに使われている色（背景で見えるように少し明るくしたものもある）
   samansa: '#c4f500', jittaikengata: '#aaccff', moonmade: '#e4f53f', tyny: '#f0982a', inoli: '#a9dc9a', blacktag: '#ff7a14', '20cinema': '#ffd400',
   'root-c': '#ff2a1a', 'ishikawa-kazuya': '#ffd900', 'b-melo': '#e8b09c', 'business-leather-factory': '#e23b32', 'meet-tree': '#7fb25a', 'inoue-olive': '#b9bdd6',
-  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#000000', scenet: '#a99bdc', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
+  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#000000', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
 const fr = $('frame'), rand = (a, b) => a + Math.random() * (b - a); let shape = [], fT = 0;
 function rollFrame() {   // 四隅と辺の途中の点を、外側へばらばらにずらした形を2本ぶん作る
   const w = cw, h = cw / RATIO, A = (V ? 8 : 15) * UI, gap = Math.max(44, cw / 7);
