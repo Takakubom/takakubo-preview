@@ -16,7 +16,7 @@
   --fg:#f3f3f0;
   --mute:#8d8d88;
   --w:600px; --h:424px; --R:1500px; --P:1500px;
-  --head:64px; --hud:100px;
+  --head:64px; --hud:112px;
   --pad:clamp(18px,4vw,56px);
   --sans:"Inter","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -77,8 +77,9 @@ body.v .strip{width:100%;top:var(--mid)}
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
 body.loading .hud{opacity:0}
-.hud h2{font-size:14px;font-weight:700;letter-spacing:.05em}
-.desc{margin-top:3px;font-size:11.5px;line-height:1.6;color:#d6d6d2}
+.hud h2{font-size:12px;line-height:1.6;font-weight:400;letter-spacing:.05em}
+.desc{margin-top:1px;font-size:12px;line-height:1.6;color:#d6d6d2}
+.desc.en{color:#b4b4af;letter-spacing:.01em}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -91,7 +92,7 @@ body.loading .gauge{opacity:0}
 .gauge button.on::before{background:var(--g)}
 
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
-body.v{--cap:74px;--mid:calc(50% - var(--cap) / 2)}
+body.v{--cap:94px;--mid:calc(50% - var(--cap) / 2)}
 body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px);mask-image:linear-gradient(transparent,#000 56px)}
 body.v .stage{perspective-origin:50% var(--mid)}
@@ -102,8 +103,7 @@ body.v .gauge{display:none}
 .count{display:none}
 @media (max-width:860px){
   #hud{position:relative}
-  .hud h2{font-size:13px}
-  .desc{font-size:11px}
+  .hud h2,.desc,.d-bot h3{font-size:11px}
   .brand{font-size:12px}
   .nav .cta{font-size:11px;padding:8px 14px}
   .index li .t{font-size:13px}
@@ -130,7 +130,7 @@ body.v:not(.loading) .hud{transition:none}
 .detail.on .d-ui{opacity:1;transition-delay:.35s}
 .detail:focus,.card:focus{outline:none}
 .d-bot{position:absolute;left:var(--pad);right:var(--pad);bottom:26px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px}
-.d-bot h3{font-size:clamp(14px,1.5vw,20px);font-weight:700;letter-spacing:.03em;line-height:1.35}
+.d-bot h3{font-size:12px;font-weight:400;letter-spacing:.03em;line-height:1.6}
 .d-ctl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}
 .d-ctl a{margin-right:12px}
 .d-ctl button{width:44px;height:44px;font-size:18px}
@@ -191,7 +191,8 @@ body.v:not(.loading) .hud{transition:none}
   <section class="hud" aria-live="polite">
     <div id="hud"><h2 id="hTitle"></h2>
     <button class="count" type="button" id="hCount" data-open-index></button>
-    <p class="desc" id="hDesc"></p></div>
+    <p class="desc" id="hDesc"></p>
+    <p class="desc en" id="hEn" lang="en"></p></div>
   </section>
   <nav class="gauge" id="gauge" aria-label="案件を選ぶ"></nav>
 </main>
@@ -201,7 +202,8 @@ body.v:not(.loading) .hud{transition:none}
   <div class="media" id="media"></div>
   <div class="d-ui d-bot">
     <div><h3 id="dTitle"></h3>
-    <p class="desc" id="dDesc"></p></div>
+    <p class="desc" id="dDesc"></p>
+    <p class="desc en" id="dEn" lang="en"></p></div>
     <div class="d-ctl">
       <a id="dLink">詳細を見る</a>
       <button type="button" id="dPrev" aria-label="前の実績">←</button>
@@ -246,43 +248,43 @@ body.v:not(.loading) .hud{transition:none}
 const BASE = 'https://takakubomasahiro.com';
 const A = '/_astro/';
 const W = [
-  { s:'samansa', n:'SAMANSA 公式グッズ', e:'世界中のショート映画を配信するサービスの公式グッズ', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
+  { s:'samansa', n:'SAMANSA 公式グッズ', e:'世界中のショート映画を配信するサービスの公式グッズ', en:'Official goods for a global short-film service', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
     m:[{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
-  { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
+  { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
-  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', dim:.4,
+  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', dim:.4,
     m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp',ms:11400},{i:'media/moonmade/01.webp'},{i:'media/moonmade/02.webp'},{i:'media/moonmade/03.webp'},{i:'media/moonmade/04.webp'},{i:'media/moonmade/05.webp'}] },
-  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
+  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
     m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp',ms:13800},{i:'media/tyny/01.webp'},{i:'media/tyny/02.webp'},{i:'media/tyny/03.webp'}] },
-  { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
+  { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
     m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
-  { s:'blacktag', n:'BLACKTAG', e:'世界初、EUオーガニック認証を取得した純血統ハモンイベリコブランド', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
+  { s:'blacktag', n:'BLACKTAG', e:'世界初、EUオーガニック認証を取得した純血統ハモンイベリコブランド', en:'The first EU organic-certified pure Ibérico ham brand', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
     m:[{i:A+'00.KcU6Opse_Z1RWaTx.webp'},{v:'/works/blacktag/loop-01.mp4',p:A+'video-01.nXJtJDYU.webp'},{i:A+'01.C7zRINYK_1B8uhI.webp'},{i:A+'02.B6DUlluu_C6aUq.webp'},{i:A+'05.DudO4XUT_Z1phw6e.webp'}] },
-  { s:'20cinema', n:'20分シネマ', e:'ショート映画を劇場で上映する企画', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
+  { s:'20cinema', n:'20分シネマ', e:'ショート映画を劇場で上映する企画', en:'Short films on the big screen', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
     m:[{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
-  { s:'root-c', n:'root C', e:'次世代カフェ、スマートコーヒースタンド', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
+  { s:'root-c', n:'root C', e:'次世代カフェ、スマートコーヒースタンド', en:'A next-generation smart coffee stand', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
     m:[{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
-  { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
+  { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', en:'Awards ceremony for a real estate tech company', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
     m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
-  { s:'ishikawa-kazuya', n:'いしかわかずや', e:'SNS総フォロワー40万人のアイデアクリエイター', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
+  { s:'ishikawa-kazuya', n:'いしかわかずや', e:'SNS総フォロワー40万人のアイデアクリエイター', en:'An idea creator with 400,000 followers', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
     m:[{i:A+'00.MlFn98Hv_cTM3p.webp'},{i:A+'03.DVbPsntI_Z16Fn2h.webp'},{v:'/works/ishikawa-kazuya/02.mp4',p:A+'video-01.1MahEDax.webp'},{i:A+'02.CIW0ghxQ_IGEnr.webp'},{i:A+'04.B1wNt2HI_Z10qr5r.webp'}] },
-  { s:'b-melo', n:'B MELO', e:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
+  { s:'b-melo', n:'B MELO', e:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド', en:'Pre-rust hand care for string players', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
     m:[{i:A+'00.DPYGvC5a_ZxlCxP.webp'},{i:A+'01.COuGo2S0_2ne5Ym.webp'},{i:A+'02.vbp6iGDT_20oDVL.webp'},{i:A+'strip-03.NYE0I2EU_Z1RKfVg.webp'}] },
-  { s:'business-leather-factory', n:'ビジネスレザーファクトリー', e:'「じぶん色と、出会おう。」渋谷POPUP', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
+  { s:'business-leather-factory', n:'ビジネスレザーファクトリー', e:'「じぶん色と、出会おう。」渋谷POPUP', en:'“Find your own color.” Shibuya pop-up', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
     m:[{i:A+'00.BgIER83e_G2vj.webp'},{i:A+'01.D5hOIjgA_SgRm0.webp'},{i:A+'02.Cp182gpn_bFJub.webp'},{i:A+'03.DVy9cC_-_fc9QC.webp'}] },
-  { s:'meet-tree', n:'meet tree', e:'100年続く老舗木材会社から誕生したブランドのボトルリニューアル', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
+  { s:'meet-tree', n:'meet tree', e:'100年続く老舗木材会社から誕生したブランドのボトルリニューアル', en:'Bottle redesign for a century-old lumber firm', d:'100年続く老舗木材会社から誕生したブランド「meet tree」ボトルリニューアル', t:['パッケージ'],
     m:[{i:A+'00.BT79EsUO_ZvjE2Y.webp'},{i:A+'01.CaJfHnk1_1QqwTg.webp'},{i:A+'02.Cs2QHTM0_2v5O0j.webp'},{i:A+'03.BPi4C3p9_Zzd05T.webp'}] },
-  { s:'inoue-olive', n:'井上オリーブ柑橘研究所', e:'農作物を科学する研究所のロゴ', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
+  { s:'inoue-olive', n:'井上オリーブ柑橘研究所', e:'農作物を科学する研究所のロゴ', en:'Logo for a lab bringing science to farming', d:'農作物を科学する「井上オリーブ柑橘研究所」ロゴ', t:['ロゴ'],
     m:[{i:A+'00.BlD6KU5E_Z4yHdV.webp'},{i:A+'01.tiTrjdYX_Z1qCfSe.webp'},{i:A+'02.CqSZbTur_ZnMVkj.webp'},{i:A+'03.Bie-mpGH_brphP.webp'}] },
-  { s:'aooo', n:'Aóoo', e:'美容室のロゴとネーミング', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
+  { s:'aooo', n:'Aóoo', e:'美容室のロゴとネーミング', en:'Logo and naming for a hair salon', d:'美容室「Aóoo(アオ)」', t:['ロゴ','ネーミング'],
     m:[{i:A+'00.UdRMVoI7_ZpqRq4.webp'},{i:A+'01.DG11C7U1_Z1kARXu.webp'},{i:A+'02.rHgoAF99_20Yfna.webp'},{i:A+'03.CE47WUdG_Z1d2B9a.webp'}] },
-  { s:'dr-curecell', n:'Dr.CureCell', e:'医療機関専売サプリ', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
+  { s:'dr-curecell', n:'Dr.CureCell', e:'医療機関専売サプリ', en:'Supplements sold only through clinics', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
     m:[{i:A+'00.NPbd7DWA_eq0hr.webp'},{i:A+'01.DNJeSYuM_Z1HYlnz.webp'},{i:A+'02.C9qDR9YE_ZcCCDs.webp'},{i:A+'03.D1IOlvgf_2sJNVR.webp'}] },
-  { s:'jushin', n:'住新コーポレーション', e:'不動産商社のロゴ刷新', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
+  { s:'jushin', n:'住新コーポレーション', e:'不動産商社のロゴ刷新', en:'Logo renewal for a real estate company', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
     m:[{i:A+'00.BdSOmwh1_ZH5Eio.webp'},{i:A+'02.DeEXrDKN_23gpLr.webp'},{i:A+'04.C9SJ6c3C_Z29OPsL.webp'},{i:A+'05.CwDppDwp_Z1flswA.webp'},{i:A+'07.BsuESW6J_1r48Oz.webp'}] },
-  { s:'mgg', n:'MGG', e:'アパレルブランド', d:'アパレルブランド「MGG」', t:['ロゴ'],
+  { s:'mgg', n:'MGG', e:'アパレルブランド', en:'An apparel brand', d:'アパレルブランド「MGG」', t:['ロゴ'],
     m:[{i:A+'00.D2bllxyW_SIeTC.webp'},{i:A+'01.B3h38bxe_Z2qFWyq.webp'},{i:A+'02.GEXeeQ-r_Z1RoMUl.webp'},{i:A+'03.CPu198wa_QE6sC.webp'},{i:A+'04.Ck2LgBqj_2xc0K.webp'}] },
-  { s:'okinawa-massaman', n:'オキナワマッサマンカレー', e:'沖縄スパイスカレー専門店のレトルトカレー', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
+  { s:'okinawa-massaman', n:'オキナワマッサマンカレー', e:'沖縄スパイスカレー専門店のレトルトカレー', en:'Retort curry from an Okinawan spice curry shop', d:'沖縄スパイスカレー専門店「オキナワマッサマンカレー」レトルトカレー', t:['パッケージ'],
     m:[{i:A+'00.ClJjAZqN_wmhPC.webp'},{i:A+'02.1USBlbSh_ZtnFCa.webp'},{i:A+'03.YEMaso_3_2edMJk.webp'},{i:A+'04.CJ5OR7Cv_1o7Wk8.webp'}] },
 ];
 
@@ -298,7 +300,7 @@ const hudEl = document.querySelector('.hud');
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 const coverOf = w => U(w.m[0].p || w.m[0].i);
-let cw = 600, R = 1500, V = false, CAP = 74, SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
+let cw = 600, R = 1500, V = false, CAP = 94, SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
@@ -377,7 +379,7 @@ function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); }
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
-  $('hTitle').textContent = w.n; $('hDesc').textContent = w.e;
+  $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
   [...$('gauge').children].forEach((b, j) => b.classList.toggle('on', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
@@ -492,7 +494,7 @@ addEventListener('keydown', e => {
 const detail = $('detail'), media = $('media');
 let dIdx = 0, sK = 0, slideT, swapping = false;
 function finalRect() {
-  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 180 : 110;
+  const vw = innerWidth, vh = innerHeight, top = 80, bot = vw < 860 ? 198 : 124;
   const ah = Math.max(140, vh - top - bot), w = Math.min(vw * .92, ah * RATIO), h = w / RATIO;
   return { left: (vw - w) / 2, top: top + (ah - h) / 2, width: w, height: h };
 }
@@ -505,7 +507,7 @@ function buildDetail(i, k0 = 0) {
   dIdx = i; const w = W[i];
   $('dTitle').textContent = w.n;
   $('dLink').href = w.u || `${BASE}/works/${w.s}/`; $('dLink').textContent = w.u ? 'サイトを見る' : '詳細を見る';
-  $('dDesc').textContent = w.e;
+  $('dDesc').textContent = w.e; $('dEn').textContent = w.en;
   media.querySelectorAll('.slide').forEach(s => s.remove());
   showSlide(k0, true);
   hiddenIdx = i; dirty = true;
