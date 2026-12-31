@@ -98,7 +98,7 @@ body.loading .gauge{opacity:0}
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:54px;--dn:32px;--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
-body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 56px,#000 calc(100% - 90px),transparent)}
+body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
 body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.5) 20%,rgba(5,5,5,.45) 72%,#050505)}
