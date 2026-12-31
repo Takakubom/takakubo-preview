@@ -177,9 +177,9 @@ body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 /* Safari のバーが起動画面の緑を拾わないように、fixed と background-color は使わない */
 .intro{z-index:100;background-image:linear-gradient(var(--g),var(--g));pointer-events:none;place-items:center;display:grid;position:absolute;inset:0}
 .intro.out{display:none}
-/* 起動アニメのあと：実績の画像が真ん中から次々に広がって重なる */
+/* 起動アニメのあと：実績の画像が上から次々に降ってきて、不規則に重なる */
 .burst{position:absolute;inset:0;z-index:110;overflow:hidden;pointer-events:none}
-.burst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(0);will-change:transform}
+.burst img{position:absolute;object-fit:cover;visibility:hidden;will-change:transform;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:none}
 .intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
 .intro__icon{flex:none;block-size:1.05em;inline-size:1.05em}
@@ -607,34 +607,38 @@ function start() {   // トップを動かし始める
   mode = 'ring'; document.body.classList.remove('opening');
   let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
 }
-/* 起動：緑の画面に打ち込み → 画像が高速で重なる → 最後の1枚が真ん中の案件に収まる */
-const BURST = 16, GAP = 80, GROW = 820;   // 枚数、次の画像までの間隔(ms)、1枚が広がりきる時間(ms)
+/* 起動：緑の画面に打ち込み → 画像が上から降って不規則に重なる → 最後の1枚が真ん中の案件に収まる */
+const PILE = 24, FALL = 560;   // 枚数、1枚が落ちてくる時間(ms)
 (async () => {
   const intro = $('intro'), body = document.body;
   if (reduce) { body.classList.remove('loading'); intro.classList.add('out'); return start(); }
-  const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+  const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
   const load = f => { const im = new Image(); im.alt = ''; im.src = 'media/open/' + f + '.webp'; im.ready = false; im.decode().then(() => { im.ready = true; }, () => {}); return im; };
-  const dir = innerHeight > innerWidth ? 'v' : 'h';
-  const last = load('last'), all = Array.from({ length: BURST }, (_, k) => load(dir + String(k + 1).padStart(2, '0')));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const last = load('last'), all = Array.from({ length: PILE }, (_, k) => load(String(k + 1).padStart(2, '0')));
   body.classList.add('opening');
-  await wait(1350);
+  await wait(1300);
   while (performance.now() - t0 < 2800 && !(last.ready && all.every(m => m.ready))) await wait(50);   // 回線が遅いときは、読めた分だけで始める
   const seq = all.filter(m => m.ready), box = document.createElement('div'); box.className = 'burst'; body.appendChild(box);
   body.classList.remove('loading');
-  const grow = { duration: GROW, easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'both' };
+  const vw = innerWidth, vh = innerHeight, cols = vh > vw ? 2 : 4, rows = vh > vw ? 4 : 2, unit = vh > vw ? vw * .74 : vw * .36;
+  let cells = [], t = 0, prev = -1;
+  const drop = (m, to, from, delay) => { m.style.visibility = 'visible'; return m.animate([{ transform: from }, { transform: to }], { duration: FALL, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' }).finished; };
   seq.forEach((m, k) => {
-    box.appendChild(m);
-    m.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { ...grow, delay: k * GAP }).finished.then(() => { intro.classList.add('out'); if (seq[k - 1]) seq[k - 1].remove(); });
+    if (!cells.length) { cells = shuffle([...Array(cols * rows).keys()]); if (cells[0] === prev) cells.push(cells.shift()); }   // 画面をまんべんなく、でも順番はばらばらに
+    const c = prev = cells.shift(), r = m.naturalWidth / m.naturalHeight, w = unit * rnd(.78, 1.22) * Math.min(1, Math.sqrt(r)), h = w / r;
+    const x = ((c % cols) + .5 + rnd(-.3, .3)) * vw / cols - w / 2, y = (Math.floor(c / cols) + .5 + rnd(-.34, .34)) * vh / rows - h / 2, a = rnd(-9, 9);
+    Object.assign(m.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); box.appendChild(m);
+    drop(m, `rotate(${a}deg)`, `translateY(${-(y + h * 1.3 + 40)}px) rotate(${a + rnd(-16, 16)}deg)`, t);
+    t += Math.max(48, 125 - k * 7);   // だんだん速く
   });
-  if (!last.ready) { await wait(seq.length * GAP + GROW); intro.classList.add('out'); start(); await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished; return box.remove(); }
-  await wait(seq.length * GAP);
-  const w = cw, h = cw / RATIO, vw = innerWidth, vh = innerHeight, c = document.querySelector('.hud').getBoundingClientRect();   // 真ん中の案件の位置
-  const x = (vw - w) / 2, y = c.top, S = Math.max(vw / w, vh / h) * 1.02, dy = vh / 2 - (y + h / 2);
-  Object.assign(last.style, { inset: 'auto', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-  box.appendChild(last);
-  const full = `translateY(${dy}px) scale(${S})`;
-  await last.animate([{ transform: `translateY(${dy}px) scale(0)` }, { transform: full }], grow).finished;
-  intro.classList.add('out'); seq.forEach(m => m.remove());
+  if (!last.ready) { await wait(t + FALL); intro.classList.add('out'); start(); await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished; return box.remove(); }
+  await wait(t + 60);
+  const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top;   // 真ん中の案件の位置
+  const S = Math.max(vw / w, vh / h) * 1.02, dy = vh / 2 - (y + h / 2), full = `translateY(${dy}px) scale(${S})`;
+  Object.assign(last.style, { left: (vw - w) / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); box.appendChild(last);
+  await drop(last, full, `translateY(${dy - vh * 1.1}px) scale(${S})`, 0);
+  intro.classList.add('out'); seq.forEach(m => m.remove()); last.style.boxShadow = 'none';
   pos = target; dirty = true;
   await last.animate([{ transform: full }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
   start();
