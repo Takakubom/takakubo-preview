@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- 背景：選択中の実績の動画（なければ画像）を全面に敷く ---------- */
 .bg{position:fixed;inset:0;overflow:hidden;z-index:0}
-.bg i{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease;filter:brightness(.62)}
+.bg i{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease;filter:brightness(.85)}
 .bg i.on{opacity:1}
 .bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bg img{animation:drift 16s ease-in-out infinite alternate}
@@ -75,12 +75,14 @@ body.v .strip{width:100%;top:var(--mid)}
 
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);transform:translateX(-50%);z-index:20;pointer-events:none;transition:opacity .8s ease .3s}   /* 説明は画像の上、見出しは画像の下 */
-#hud{position:relative;height:var(--h)}
+#hud{position:relative;height:var(--h);text-shadow:0 0 10px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.45)}
 .h-top{position:absolute;left:0;right:0;bottom:calc(100% + 9px)}
 .h-bot{position:absolute;left:0;right:0;top:calc(100% + 9px)}
 body.loading .hud{opacity:0}
 .hud h2{font-size:12px;line-height:1.6;font-weight:400;letter-spacing:.05em}
 .desc{margin-top:1px;font-size:12px;line-height:1.6;color:#d6d6d2}
+#hud .desc{color:#ededea}
+#hud .desc.en{color:#d2d2ce}
 .desc.en{font-size:10.5px;color:#b4b4af;letter-spacing:.01em}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -99,7 +101,7 @@ body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
-body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.5) 20%,rgba(5,5,5,.45) 72%,#050505)}
+body.v .bg::after{background:linear-gradient(#050505,rgba(5,5,5,.3) 18%,rgba(5,5,5,.28) 78%,#050505)}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
@@ -287,7 +289,7 @@ const W = [
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
 const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'tyny', 'inoli', 'blacktag', '20cinema', 'root-c'];
-const BG_DIM = { moonmade: .42, inoli: .5, 'dr-curecell': .4, 'ishikawa-kazuya': .5, 'inoue-olive': .5 };
+const BG_DIM = { moonmade: .6, inoli: .65, 'dr-curecell': .55, 'ishikawa-kazuya': .65, 'inoue-olive': .65 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
 W.forEach(w => { const k = w.m.findIndex(x => x.v); if (k > 0) w.m.unshift(w.m.splice(k, 1)[0]); });
