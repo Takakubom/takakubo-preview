@@ -641,7 +641,7 @@ const PILE = 24;   // 枚数
   pos = target; dirty = true;
   await last.animate([{ transform: 'scale(.86)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
   intro.classList.add('out');
-  for (const m of seq.reverse()) { m.remove(); await wait(26); }   // 上から順にパラパラと消えて、トップが現れる
+  seq.forEach(m => m.remove());   // 周りは一気に消えて、トップが現れる
   start();
   await wait(260); box.remove();
 })();
