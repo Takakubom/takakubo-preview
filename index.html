@@ -330,7 +330,25 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hudEl = document.querySelector('.hud');
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
-const coverOf = w => U(w.m[0].p || w.m[0].i);
+/* スマホでは軽い動画・画像（media/s/<案件>-<ファイル名>）を使う。無ければ元のファイルに戻る */
+const PHONE = matchMedia('(max-width:760px),(max-height:480px)').matches, SD = 'media/s/';
+const small = (s, p) => PHONE ? SD + s + '-' + p.split('/').pop().split('.')[0] + (p.includes('.mp4') ? '.mp4' : '.webp') : U(p);
+const back = (el, p) => { if (PHONE) el.addEventListener('error', () => { if (el.src) el.src = U(p); }, { once: true }); return el; };
+/* 次に見そうな動画を、1本ずつ裏で読んでおく */
+const ready = new Map(); let queue = [], busy = null;
+const vsrc = (s, p) => { const u = small(s, p); return ready.get(u) || u; };
+async function pump() {
+  if (busy) return; let u; while ((u = queue.shift()) && ready.has(u)); if (!u) return;
+  const me = busy = new AbortController();
+  try { const q = await fetch(u, { signal: me.signal, priority: 'low' }); if (q.ok) ready.set(u, URL.createObjectURL(await q.blob())); } catch {}
+  if (busy === me) { busy = null; pump(); }
+}
+function warm(i) {
+  const at = (d, k) => { const w = W[mod(i + d, N)], m = w.m[k]; return m && m.v ? small(w.s, m.v) : null; };
+  queue = [at(1, 0), at(0, 1), at(-1, 0), at(2, 0), ...(PHONE ? [at(0, 2), at(1, 1)] : [])].filter(u => u && !/^http/.test(u) && !ready.has(u)); pump();
+}
+const cool = () => { queue = []; if (busy) { busy.abort(); busy = null; } };
+const coverOf = w => small(w.s, w.m[0].p || w.m[0].i);
 let cw = 600, R = 1500, V = false, UP = 54, DN = 32,   // UP・DN = 画像の上（説明）と下（見出し）の高さ
    MID = 1.05, SCALE = .9 * MID, STEP = 672;   // MID = 真ん中だけ前後より何倍大きいか
      // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
@@ -354,7 +372,7 @@ const cards = W.map((w, i) => {
   el.append(ph); el.style.setProperty('--n', SL); ring.appendChild(el);
   return { el, sl, hid: null, bend: null, op: null };
 });
-function loadCover(i) { const c = cards[i]; if (!c.sl[0].img.src) c.sl.forEach(o => o.img.src = coverOf(W[i])); }
+function loadCover(i) { const c = cards[i]; if (!c.sl[0].img.src) c.sl.forEach(o => { back(o.img, W[i].m[0].p || W[i].m[0].i).src = coverOf(W[i]); }); }
 
 function size() {
   const vw = innerWidth, vh = innerHeight, cs = getComputedStyle(document.documentElement);
@@ -422,11 +440,12 @@ function frame(now) {
 }
 
 /* ---------- 選択中の実績が変わったとき ---------- */
-const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, bgC;
+const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, bgC, bgGo = null, bgW;
+const calm = () => { clearTimeout(bgW); if (bgGo) { bgGo(); bgGo = null; } warm(act); };   // 真ん中が動き出してから、背景の動画と先読みを始める
 function clearBg(L) { L.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); L.textContent = ''; }
 function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); }
-  act = a; const w = W[a];
+  act = a; const w = W[a]; cool(); bgGo = null; clearTimeout(bgW);
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
@@ -439,10 +458,15 @@ function setActive(a) {
     const im = new Image(); im.alt = ''; im.src = b + '.webp'; L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
-      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = b + '.mp4';
-      v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
-      L.appendChild(v); v.play().catch(() => {});
+      bgGo = () => {
+        if (act !== a || !L.contains(im)) return;
+        const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = PHONE ? SD + 'bg-' + w.s + '.mp4' : b + '.mp4';
+        v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
+        L.appendChild(v); v.play().catch(() => {});
+      };
     }
+    const f = sIdx === a && sItems[0] && sItems[0].el;
+    if (f && (f.tagName === 'VIDEO' ? f.readyState > 2 : f.complete)) calm(); else bgW = setTimeout(calm, 4000);
     L.classList.add('on'); O.classList.remove('on');
     clearTimeout(bgC); bgC = setTimeout(() => clearBg(O), 1000);
   }, 260);
@@ -452,9 +476,10 @@ function setActive(a) {
 const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, sRamp = 0, last = 0;
 function showStrip(i) {
   clearStrip(); sIdx = i; sOff = 0; sHold = HOLD[W[i].s] || 0; sRamp = 0;
-  sItems = W[i].m.map(m => {
+  sItems = W[i].m.map((m, k) => {
     const el = document.createElement(m.v ? 'video' : 'img');
-    if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'none'; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
+    if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = k ? 'none' : 'auto'; el.poster = small(W[i].s, m.p); back(el, m.v).src = vsrc(W[i].s, m.v); } else { el.alt = ''; back(el, m.i).src = small(W[i].s, m.i); }
+    if (!k) el.addEventListener(m.v ? 'playing' : 'load', () => { if (sIdx === i && act === i) setTimeout(() => { if (sIdx === i && act === i) calm(); }, 150); }, { once: true });
     strip.appendChild(el); return { el, vis: null };
   });
   strip.classList.remove('cut'); moveStrip(); void strip.offsetWidth; strip.classList.add('on');
@@ -468,7 +493,8 @@ function moveStrip() {
   sItems.forEach((o, k) => {
     const x = mod(k * cw - sOff + left + cw + 2, total) - cw - 2, vis = x < view && x > -cw - 2;
     o.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
-    if (vis !== o.vis) { o.vis = vis; if (o.el.tagName === 'VIDEO') vis ? o.el.play().catch(() => {}) : o.el.pause(); }
+    const on = vis && Math.min(x + cw, view) - Math.max(x, 0) > cw * .14;   // 端に少し見えているだけのときは再生しない
+    if (on !== o.vis) { o.vis = on; if (o.el.tagName === 'VIDEO') on ? o.el.play().catch(() => {}) : o.el.pause(); }
   });
 }
 function stripTick(now) {
@@ -553,7 +579,7 @@ function buildDetail(i) {
   d.m.forEach((m, k) => {
     const el = document.createElement(m.v ? 'video' : 'img'); el.style.aspectRatio = m.w + '/' + m.h;
     if (m.v) {
-      el.muted = el.loop = el.playsInline = true; el.preload = m.p ? 'none' : 'metadata'; if (m.p) el.poster = U(m.p); el.src = U(m.v);
+      el.muted = el.loop = el.playsInline = true; el.preload = m.p ? 'none' : 'metadata'; if (m.p) el.poster = U(m.p); back(el, m.v).src = vsrc(w.s, m.v);
       el.addEventListener('click', () => { if (el.paused) { delete el.dataset.stop; el.play().catch(() => {}); } else { el.dataset.stop = 1; el.pause(); } });
       dIO.observe(el);
     } else {
@@ -618,7 +644,7 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
   const intro = $('intro'), body = document.body;
   if (reduce) { body.classList.remove('loading'); intro.classList.add('out'); return start(); }
   const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
-  const still = k => { const m = new Image(); m.alt = ''; m.src = `media/open/${String(k).padStart(2, '0')}.webp`; m.decode().then(() => { m.ready = m.naturalWidth / m.naturalHeight; }, () => {}); return m; };
+  const still = k => { const m = new Image(); m.alt = ''; m.src = `${PHONE ? SD + 'open-' : 'media/open/'}${String(k).padStart(2, '0')}.webp`; m.decode().then(() => { m.ready = m.naturalWidth / m.naturalHeight; }, () => {}); return m; };
   const clip = k => { const m = document.createElement('video'); m.muted = m.loop = m.playsInline = true; m.preload = 'auto'; m.onloadeddata = () => { m.ready = m.videoWidth / m.videoHeight; }; m.src = `media/open/v${k}.mp4`; m.load(); return m; };
   const all = []; for (let k = 1, c = 1; k <= STILLS; k++) { all.push(still(k)); if (k % 5 === 2 && c <= CLIPS) all.push(clip(c++)); }
   body.classList.add('opening');
