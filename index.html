@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --g:#35d406;            /* 事務所の緑 */
+  --g:#37d400;            /* 事務所の緑 */
   --bg:#050505;
   --fg:#f3f3f0;
   --mute:#8d8d88;
@@ -30,11 +30,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- 背景：選択中の実績をぼかして敷く ---------- */
+/* ---------- 背景：選択中の実績の動画（なければ画像）を全面に敷く ---------- */
 .bg{position:fixed;inset:0;overflow:hidden;z-index:0}
-.bg i{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(46px) grayscale(1) brightness(.34);opacity:0;transition:opacity 1s ease}
+.bg i{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease;filter:grayscale(1) brightness(.62)}
 .bg i.on{opacity:1}
-.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,5,0) 0%,rgba(5,5,5,.55) 62%,rgba(5,5,5,.92) 100%)}
+.bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg img{animation:drift 16s ease-in-out infinite alternate}
+.bg video{opacity:0;transition:opacity .5s ease}
+.bg video.ok{opacity:1}
+@keyframes drift{to{transform:scale(1.12)}}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.6),rgba(5,5,5,.12) 22%,rgba(5,5,5,.12) 70%,rgba(5,5,5,.7))}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
@@ -57,7 +62,7 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .stage.drag{cursor:grabbing}
 .ring{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translateZ(calc(var(--R) * -1))}
 .card{position:absolute;inset:0;display:block;overflow:hidden;background:#101010;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;cursor:pointer}
-.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.5);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.85);pointer-events:none;-webkit-user-drag:none;user-select:none}
 .card img.ok{opacity:1}
 .card video.ok{opacity:1}
 .card.act img,.card.act video{filter:none}
@@ -111,11 +116,15 @@ body.loading .hud{opacity:0}
 .index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px}
 
 /* ---------- オープニング ---------- */
-.intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .9s ease,visibility 0s linear .9s}
-.intro.out{opacity:0;visibility:hidden;pointer-events:none}
-.intro-c{text-align:center}
-.intro h1{font-size:clamp(20px,3.4vw,40px);font-weight:500;letter-spacing:.2em;color:var(--g);animation:glow 1.6s ease both}
-@keyframes glow{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.intro{z-index:100;background:var(--g);pointer-events:none;place-items:center;animation:2.1s forwards intro-out;display:grid;position:fixed;inset:0}
+.intro.out{display:none}
+.intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
+.intro__icon{flex:none;block-size:1.05em;inline-size:1.05em}
+.intro__text{min-block-size:1.9em;line-height:1.9;display:inline-block}
+.intro__caret{background:var(--g);flex:none;block-size:1.2em;inline-size:2px;margin-left:-.35rem;animation:.9s step-end infinite intro-caret}
+@keyframes intro-caret{0%,49%{opacity:1}50%,to{opacity:0}}
+@keyframes intro-search{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes intro-out{0%,78%{opacity:1}to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body class="loading">
@@ -175,11 +184,17 @@ body.loading .hud{opacity:0}
 </div>
 
 <!-- オープニング -->
-<div class="intro" id="intro">
-  <div class="intro-c">
-    <h1 aria-hidden="true">高久保デザイン事務所</h1>
-  </div>
-</div>
+<div class="intro" id="intro" aria-hidden="true"><div class="intro__search"><svg class="intro__icon" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 10.4 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="intro__text">高久保デザイン事務所</span><span class="intro__caret"></span></div></div>
+<script>
+/* 打ち込み（本番サイトと同じ） */
+(function () {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var el = document.querySelector('.intro__text'), full = el.textContent, i = 0;
+  el.textContent = '';
+  function tick() { el.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(tick, 65); }
+  setTimeout(tick, 350);
+})();
+</script>
 
 <script>
 /* ============================================================
@@ -294,15 +309,25 @@ function frame() {
 }
 
 /* ---------- 選択中の実績が変わったとき ---------- */
-const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, vidT;
+const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, bgC, vidT;
+function clearBg(L) { L.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); L.textContent = ''; }
 function setActive(a) {
   if (act >= 0) { cards[act].el.classList.remove('act'); dropVideo(act); }
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
   const h = $('hTitle'); h.textContent = w.n; h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
-    bgi ^= 1; bgs[bgi].style.backgroundImage = `url("${coverOf(w)}")`;
-    bgs[bgi].classList.add('on'); bgs[bgi ^ 1].classList.remove('on');
+    bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], mv = w.m.find(x => x.v);
+    clearBg(L);
+    const im = new Image(); im.alt = ''; im.src = mv ? BASE + mv.p : coverOf(w); L.appendChild(im);
+    if (mv && !reduce) {
+      im.style.animation = 'none';
+      const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = BASE + mv.v;
+      v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
+      L.appendChild(v); v.play().catch(() => {});
+    }
+    L.classList.add('on'); O.classList.remove('on');
+    clearTimeout(bgC); bgC = setTimeout(() => clearBg(O), 1000);
   }, 260);
   clearTimeout(vidT); vidT = setTimeout(() => armVideo(a), 900);
   for (let k = -3; k <= 3; k++) loadCover(mod(a + k, N));
@@ -473,23 +498,12 @@ $('iClose').addEventListener('click', closeIndex);
 
 /* ---------- オープニング ---------- */
 size(); layout(); requestAnimationFrame(frame);
-(function () {
-  const first = [0, 1, 2, N - 1, N - 2]; let done = 0; const t0 = performance.now(); let shown = 0, fin = false;
-  first.forEach(i => { const im = cards[i].img; const f = () => done++; im.addEventListener('load', f); im.addEventListener('error', f); loadCover(i); });
-  function finish() {
-    if (fin) return; fin = true;
-    $('intro').classList.add('out'); document.body.classList.remove('loading'); mode = 'ring';
-    let k = 3; const more = setInterval(() => { loadCover(k); loadCover(N - k); if (++k > N / 2 + 1) clearInterval(more); }, 180);
-  }
-  function tick() {
-    const el2 = performance.now() - t0;
-    const goal = Math.min(1, el2 / (reduce ? 1 : 1500)) * (el2 > 3200 ? 1 : .35 + .65 * done / first.length);
-    shown += (goal * N - shown) * .16;
-    if (N - shown < .5) { setTimeout(finish, reduce ? 0 : 320); }
-    else requestAnimationFrame(tick);
-  }
-  tick();
-})();
+[0, 1, 2, N - 1, N - 2].forEach(loadCover);
+setTimeout(() => {                                   // 緑の画面が消え始めるタイミング
+  document.body.classList.remove('loading'); mode = 'ring';
+  let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
+}, reduce ? 0 : 1640);
+setTimeout(() => $('intro').classList.add('out'), reduce ? 0 : 2200);
 </script>
 </body>
 </html>
