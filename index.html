@@ -99,7 +99,7 @@ body.loading .hud{opacity:0}
 /* ---------- 真ん中の枠：手描きのような二重線。案件ごとに色が変わる ---------- */
 .frame{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);height:var(--h);transform:translateX(-50%);z-index:19;overflow:visible;pointer-events:none;transition:opacity .5s ease}
 .frame path{fill:none;stroke:var(--fc,#fff);stroke-width:calc(3px * var(--u));stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s ease}
-body.v .frame{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
+body.v .frame{top:calc(50dvh + var(--shift) - var(--h) / 2)}
 body.loading .frame,body.opening .frame{opacity:0}
 
 /* ---------- 案件数のゲージ ---------- */
@@ -111,11 +111,11 @@ body.loading .gauge{opacity:0}
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:calc(63px * var(--u));--dn:calc(41px * var(--u));--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
 body.v main{touch-action:none}
-body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 60px,#000 130px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.5) 60px,#000 130px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent)}
+body.v .stage-wrap{top:0;bottom:0;-webkit-mask-image:linear-gradient(transparent 20px,rgba(0,0,0,.5) 80px,#000 150px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent);mask-image:linear-gradient(transparent 20px,rgba(0,0,0,.5) 80px,#000 150px,#000 calc(100% - 130px),rgba(0,0,0,.5) calc(100% - 50px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
 body.v .bg::after{background:linear-gradient(var(--tone),color-mix(in srgb,var(--tone) 72%,transparent) 9%,rgba(5,5,5,.4) 22%,rgba(5,5,5,.3) 32%,rgba(5,5,5,.3) 68%,rgba(5,5,5,.4) 78%,color-mix(in srgb,var(--tone) 72%,transparent) 91%,var(--tone))}
-body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
+body.v .hud{top:calc(50dvh + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
 @media (max-width:860px){.index li .t{font-size:13px}}
