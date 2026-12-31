@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bg .top img,.bg .top video{object-position:50% 14%}
 .bg video.ok{opacity:1}
 @keyframes drift{to{transform:scale(1.12)}}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.85),rgba(5,5,5,.08) 28%,rgba(5,5,5,.08) 60%,rgba(5,5,5,.92))}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.85),rgba(5,5,5,.25) 28%,rgba(5,5,5,.25) 60%,rgba(5,5,5,.92))}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
@@ -106,7 +106,7 @@ body.v main{touch-action:none}
 body.v .stage-wrap{bottom:0;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 60px,#000 140px,#000 calc(100% - 140px),rgba(0,0,0,.35) calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 60px,#000 140px,#000 calc(100% - 140px),rgba(0,0,0,.35) calc(100% - 60px),transparent)}
 body.v .stage{perspective-origin:50% var(--mid)}
 body.v .ring{transform:translateY(var(--shift)) translateZ(calc(var(--R) * -1))}
-body.v .bg::after{background:linear-gradient(#050505 4%,rgba(5,5,5,.6) 15%,rgba(5,5,5,.14) 30%,rgba(5,5,5,.14) 70%,rgba(5,5,5,.6) 85%,#050505 96%)}
+body.v .bg::after{background:linear-gradient(#050505 4%,rgba(5,5,5,.6) 15%,rgba(5,5,5,.3) 30%,rgba(5,5,5,.3) 70%,rgba(5,5,5,.6) 85%,#050505 96%)}
 body.v .hud{top:calc(var(--head) + (100dvh - var(--head)) / 2 + var(--shift) - var(--h) / 2)}
 body.v .gauge{display:none}
 .count{display:none}
