@@ -175,15 +175,18 @@ body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 
 /* ---------- オープニング ---------- */
 /* Safari のバーが起動画面の緑を拾わないように、fixed と background-color は使わない */
-.intro{z-index:100;background-image:linear-gradient(var(--g),var(--g));pointer-events:none;place-items:center;animation:2.1s forwards intro-out;display:grid;position:absolute;inset:0}
+.intro{z-index:100;background-image:linear-gradient(var(--g),var(--g));pointer-events:none;place-items:center;display:grid;position:absolute;inset:0}
 .intro.out{display:none}
+/* 起動アニメのあと：実績の画像が真ん中から次々に広がって重なる */
+.burst{position:absolute;inset:0;z-index:110;overflow:hidden;pointer-events:none}
+.burst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(0);will-change:transform}
+body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:none}
 .intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
 .intro__icon{flex:none;block-size:1.05em;inline-size:1.05em}
 .intro__text{min-block-size:1.9em;line-height:1.9;display:inline-block}
 .intro__caret{background:var(--g);flex:none;block-size:1.2em;inline-size:2px;margin-left:-.35rem;animation:.9s step-end infinite intro-caret}
 @keyframes intro-caret{0%,49%{opacity:1}50%,to{opacity:0}}
 @keyframes intro-search{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes intro-out{0%,78%{opacity:1}to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body class="loading">
@@ -600,11 +603,43 @@ $('tabWorks').addEventListener('click', () => { if (mode === 'detail') closeDeta
 /* ---------- オープニング ---------- */
 size(); layout(); requestAnimationFrame(frame);
 [0, 1, 2, N - 1, N - 2].forEach(loadCover);
-setTimeout(() => {                                   // 緑の画面が消え始めるタイミング
-  document.body.classList.remove('loading'); mode = 'ring';
+function start() {   // トップを動かし始める
+  mode = 'ring'; document.body.classList.remove('opening');
   let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
-}, reduce ? 0 : 1640);
-setTimeout(() => $('intro').classList.add('out'), reduce ? 0 : 2200);
+}
+/* 起動：緑の画面に打ち込み → 画像が高速で重なる → 最後の1枚が真ん中の案件に収まる */
+const BURST = 16, GAP = 80, GROW = 820;   // 枚数、次の画像までの間隔(ms)、1枚が広がりきる時間(ms)
+(async () => {
+  const intro = $('intro'), body = document.body;
+  if (reduce) { body.classList.remove('loading'); intro.classList.add('out'); return start(); }
+  const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+  const load = f => { const im = new Image(); im.alt = ''; im.src = 'media/open/' + f + '.webp'; im.ready = false; im.decode().then(() => { im.ready = true; }, () => {}); return im; };
+  const dir = innerHeight > innerWidth ? 'v' : 'h';
+  const last = load('last'), all = Array.from({ length: BURST }, (_, k) => load(dir + String(k + 1).padStart(2, '0')));
+  body.classList.add('opening');
+  await wait(1350);
+  while (performance.now() - t0 < 2800 && !(last.ready && all.every(m => m.ready))) await wait(50);   // 回線が遅いときは、読めた分だけで始める
+  const seq = all.filter(m => m.ready), box = document.createElement('div'); box.className = 'burst'; body.appendChild(box);
+  body.classList.remove('loading');
+  const grow = { duration: GROW, easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'both' };
+  seq.forEach((m, k) => {
+    box.appendChild(m);
+    m.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { ...grow, delay: k * GAP }).finished.then(() => { intro.classList.add('out'); if (seq[k - 1]) seq[k - 1].remove(); });
+  });
+  if (!last.ready) { await wait(seq.length * GAP + GROW); intro.classList.add('out'); start(); await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished; return box.remove(); }
+  await wait(seq.length * GAP);
+  const w = cw, h = cw / RATIO, vw = innerWidth, vh = innerHeight, c = document.querySelector('.hud').getBoundingClientRect();   // 真ん中の案件の位置
+  const x = (vw - w) / 2, y = c.top, S = Math.max(vw / w, vh / h) * 1.02, dy = vh / 2 - (y + h / 2);
+  Object.assign(last.style, { inset: 'auto', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  box.appendChild(last);
+  const full = `translateY(${dy}px) scale(${S})`;
+  await last.animate([{ transform: `translateY(${dy}px) scale(0)` }, { transform: full }], grow).finished;
+  intro.classList.add('out'); seq.forEach(m => m.remove());
+  pos = target; dirty = true;
+  await last.animate([{ transform: full }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
+  start();
+  await wait(260); box.remove();
+})();
 </script>
 </body>
 </html>
