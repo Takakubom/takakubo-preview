@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
-.brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
+.brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:15.4px;letter-spacing:.14em;white-space:nowrap}
 .burger{position:relative;width:44px;height:44px;margin-right:-14px;color:var(--g)}
 .burger i{position:absolute;left:14px;right:14px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .35s var(--ease)}
 .burger i:first-child{transform:translateY(-3px)}
@@ -179,9 +179,10 @@ body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .intro.out{display:none}
 /* 起動アニメのあと：実績の画像が、前の画像の上にどんどん不規則に重なる */
 .burst{position:absolute;inset:0;z-index:110;overflow:hidden;pointer-events:none}
-.burst img{position:absolute;object-fit:cover;visibility:hidden;will-change:transform}
+.burst.bg-g{background-image:linear-gradient(var(--g),var(--g))}
+.burst img,.burst video{position:absolute;object-fit:cover;visibility:hidden}
 body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:none}
-.intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
+.intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.894rem,.858rem + .22vw,1.031rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
 .intro__icon{flex:none;block-size:1.05em;inline-size:1.05em}
 .intro__text{min-block-size:1.9em;line-height:1.9;display:inline-block}
 .intro__caret{background:var(--g);flex:none;block-size:1.2em;inline-size:2px;margin-left:-.35rem;animation:.9s step-end infinite intro-caret}
@@ -607,43 +608,44 @@ function start() {   // トップを動かし始める
   mode = 'ring'; document.body.classList.remove('opening');
   let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
 }
-/* 起動：緑の画面に打ち込み → 画像が前の画像の上に高速で不規則に重なる → 最後の1枚が真ん中の案件の位置に重なり、周りが消える */
-const PILE = 24;   // 枚数
+/* 起動：緑の画面に打ち込み → 写真と動画が、前の1枚の上に高速で不規則に重なる
+   → 真ん中に窓が開いて、後ろで再生中の1件目の動画が見える → 周りが一気に消える */
+const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
 (async () => {
   const intro = $('intro'), body = document.body;
   if (reduce) { body.classList.remove('loading'); intro.classList.add('out'); return start(); }
   const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
-  const load = f => { const im = new Image(); im.alt = ''; im.src = 'media/open/' + f + '.webp'; im.ready = false; im.decode().then(() => { im.ready = true; }, () => {}); return im; };
-  const last = load('last'), all = Array.from({ length: PILE }, (_, k) => load(String(k + 1).padStart(2, '0')));
+  const still = k => { const m = new Image(); m.alt = ''; m.src = `media/open/${String(k).padStart(2, '0')}.webp`; m.decode().then(() => { m.ready = m.naturalWidth / m.naturalHeight; }, () => {}); return m; };
+  const clip = k => { const m = document.createElement('video'); m.muted = m.loop = m.playsInline = true; m.preload = 'auto'; m.onloadeddata = () => { m.ready = m.videoWidth / m.videoHeight; }; m.src = `media/open/v${k}.mp4`; m.load(); return m; };
+  const all = []; for (let k = 1, c = 1; k <= STILLS; k++) { all.push(still(k)); if (k % 5 === 2 && c <= CLIPS) all.push(clip(c++)); }
   body.classList.add('opening');
   await wait(1300);
-  while (performance.now() - t0 < 2800 && !(last.ready && all.every(m => m.ready))) await wait(50);   // 回線が遅いときは、読めた分だけで始める
+  while (performance.now() - t0 < 2600 && !all.every(m => m.ready)) await wait(50);   // 回線が遅いときは、読めた分だけで始める
   const seq = all.filter(m => m.ready), box = document.createElement('div'); box.className = 'burst'; body.appendChild(box);
   body.classList.remove('loading');
+  showStrip(0);   // 1件目の動画は、この裏で先に再生しておく
   const vw = innerWidth, vh = innerHeight, port = vh > vw;
   let px = 0, py = 0, t = 0;
   // 出た瞬間に置かれ、そのまま少しずつ大きくなる（位置・大きさ・縦横の形はばらばら）
-  const put = (m, delay) => m.animate([{ visibility: 'visible', transform: 'scale(.86)' }, { visibility: 'visible', transform: 'scale(1)', offset: .3, easing: 'linear' }, { visibility: 'visible', transform: 'scale(1.1)' }], { duration: 1300, delay, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+  const put = (m, delay) => m.animate([{ visibility: 'visible', transform: 'scale(.86)' }, { visibility: 'visible', transform: 'scale(1)', offset: .3, easing: 'linear' }, { visibility: 'visible', transform: 'scale(1.08)' }], { duration: 1000, delay, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
   seq.forEach((m, k) => {
-    const big = k % 5 === 3, shape = [m.naturalWidth / m.naturalHeight, .72, 1, 1.42, .6][Math.floor(rnd(0, 5))];
-    const area = vw * vh * (big ? rnd(.42, .6) : rnd(.12, .34)), w = Math.min(vw * (port ? 1.02 : .8), Math.sqrt(area * shape)), h = Math.min(vh * .92, w / shape);
+    const film = m.tagName === 'VIDEO', big = k % 5 === 3, shape = [m.ready, .72, 1, 1.42, .6][film ? 0 : Math.floor(rnd(0, 5))];
+    const area = vw * vh * (big ? rnd(.42, .6) : film ? rnd(.24, .4) : rnd(.12, .34)), w = Math.min(vw * (port ? 1.02 : .8), Math.sqrt(area * shape)), h = Math.min(vh * .92, w / shape);
     let x, y, n = 0;   // 直前の1枚とは違う場所に置く
-    do { x = rnd(-.3, .3) * vw; y = rnd(-.32, .32) * vh; } while (++n < 12 && Math.hypot((x - px) / vw, (y - py) / vh) < .24);
+    do { x = rnd(-.32, .32) * vw; y = rnd(-.36, .36) * vh; } while (++n < 12 && Math.hypot((x - px) / vw, (y - py) / vh) < .24);
     if (big) { x *= .35; y *= .35; } px = x; py = y;
     Object.assign(m.style, { left: vw / 2 + x - w / 2 + 'px', top: vh / 2 + y - h / 2 + 'px', width: w + 'px', height: h + 'px' }); box.appendChild(m);
-    put(m, t); t += Math.max(55, 130 - k * 9);   // だんだん速く
+    if (film) m.play().catch(() => {});
+    put(m, t); t += Math.max(48, 120 - k * 7);   // だんだん速く
   });
-  if (!last.ready) { await wait(t + 300); intro.classList.add('out'); start(); await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished; return box.remove(); }
-  await wait(t);
-  // 最後の1枚は、真ん中の案件とまったく同じ位置・大きさで重ねる
-  const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top;
-  Object.assign(last.style, { left: (vw - w) / 2 + 'px', top: y + 'px', width: w + 'px', height: h + 'px', visibility: 'visible' }); box.appendChild(last);
-  pos = target; dirty = true;
-  await last.animate([{ transform: 'scale(.86)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
-  intro.classList.add('out');
-  seq.forEach(m => m.remove());   // 周りは一気に消えて、トップが現れる
-  start();
-  await wait(260); box.remove();
+  await wait(t + 40);
+  // 真ん中の案件とまったく同じ位置・大きさの窓を開ける
+  const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top, x = (vw - w) / 2;
+  const hole = k => { const a = vw / 2 - w / 2 * k, b = vw / 2 + w / 2 * k, c = y + h / 2 - h / 2 * k, d = y + h / 2 + h / 2 * k; return `polygon(0 0,${a}px 0,${a}px ${d}px,${b}px ${d}px,${b}px ${c}px,${a}px ${c}px,${a}px 0,100% 0,100% 100%,0 100%)`; };
+  pos = target; dirty = true; box.classList.add('bg-g'); intro.classList.add('out');
+  await box.animate([{ clipPath: hole(.86) }, { clipPath: hole(1) }], { duration: 480, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
+  seq.forEach(m => { if (m.tagName === 'VIDEO') { m.pause(); m.removeAttribute('src'); m.load(); } });
+  box.remove(); start();   // 周りは一気に消えて、トップが現れる
 })();
 </script>
 </body>
