@@ -240,13 +240,16 @@ const W = [
     m:[{i:A+'00.ClJjAZqN_wmhPC.webp'},{i:A+'02.1USBlbSh_ZtnFCa.webp'},{i:A+'03.YEMaso_3_2edMJk.webp'},{i:A+'04.CJ5OR7Cv_1o7Wk8.webp'}] },
 ];
 
+/* 動画がある実績は、必ず動画を1枚目にする */
+W.forEach(w => { const k = w.m.findIndex(x => x.v); if (k > 0) w.m.unshift(w.m.splice(k, 1)[0]); });
+
 /* ---------- 基本 ---------- */
 const N = W.length, RATIO = 1000 / 706, ANG = 28;          // ANG = 隣り合うカードの角度
 const $ = id => document.getElementById(id);
 const mod = (a, n) => ((a % n) + n) % n;
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
-const coverOf = w => BASE + w.m[0].i;
+const coverOf = w => BASE + (w.m[0].p || w.m[0].i);
 let cw = 600, R = 1500;
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
@@ -329,7 +332,7 @@ function setActive(a) {
     L.classList.add('on'); O.classList.remove('on');
     clearTimeout(bgC); bgC = setTimeout(() => clearBg(O), 1000);
   }, 260);
-  clearTimeout(vidT); vidT = setTimeout(() => armVideo(a), 900);
+  clearTimeout(vidT); vidT = setTimeout(() => armVideo(a), 250);
   for (let k = -3; k <= 3; k++) loadCover(mod(a + k, N));
 }
 /* 中央で止まったカードは、動画があれば再生する */
@@ -462,7 +465,7 @@ function closeDetail() {
     detail.hidden = true; hiddenIdx = -1; dirty = true; if (mode === 'closing') mode = 'ring';
     media.querySelectorAll('.slide').forEach(s => { if (s.tagName === 'VIDEO') s.pause(); s.remove(); });
     cards[dIdx].el.focus({ preventScroll: true });
-    vidT = setTimeout(() => armVideo(act), 600);
+    vidT = setTimeout(() => armVideo(act), 50);
   }, reduce ? 0 : 740);
 }
 function stepDetail(dir) {
