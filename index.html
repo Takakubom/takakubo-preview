@@ -77,22 +77,6 @@ body.v .card .sl img{left:0;top:calc(var(--k) * var(--h) / var(--n) * -1)}
 .strip.cut{transition:none;opacity:0}
 .strip>img,.strip>video{position:absolute;left:0;top:0;width:calc(var(--w) + 2px);height:var(--h);object-fit:cover;will-change:transform}
 body.v .strip{width:100%;top:var(--mid)}
-/* Webサイトの案件は、流さずに小さな窓で見せる。押すと本物のサイトが窓で開く */
-.strip.win,body.v .strip.win{width:var(--w);border-radius:10px;background:#1b1b1d;box-shadow:0 18px 50px rgba(0,0,0,.4)}
-.strip.win>video,.strip.win>img{top:20px;width:100%;height:calc(100% - 20px);object-position:50% 0}
-.strip.win::before,.s-bar::before{content:"";position:absolute;left:12px;top:7px;width:6px;height:6px;border-radius:50%;background:#77777b;box-shadow:11px 0 #77777b,22px 0 #77777b}
-.site{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 12px calc(env(safe-area-inset-bottom) + 16px);background:rgba(5,5,5,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .35s ease}
-.site[hidden]{display:none}
-.site.on{opacity:1}
-.s-win{position:relative;display:flex;flex-direction:column;width:min(1240px,100%);height:min(820px,100%);border-radius:14px;overflow:hidden;background:#1b1b1d;box-shadow:0 30px 90px rgba(0,0,0,.55);transform:translateY(24px) scale(.94);transition:transform .5s var(--ease)}
-.site.on .s-win{transform:none}
-.s-bar{position:relative;flex:none;height:44px;display:flex;align-items:center;justify-content:flex-end;font-size:12px;color:#ededea}
-.s-bar::before{left:16px;top:18px;width:8px;height:8px;box-shadow:14px 0 #77777b,28px 0 #77777b}
-.s-bar a{position:absolute;left:50%;top:0;line-height:44px;transform:translateX(-50%);padding:0 12px;white-space:nowrap}
-.s-bar button{width:48px;height:44px;font-size:18px}
-.s-body{position:relative;flex:1;min-height:0;background:#101010 center/cover no-repeat}
-.s-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s ease;background:#fff}
-.s-body iframe.ok{opacity:1}
 
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 - var(--h) / 2);width:var(--w);transform:translateX(-50%);z-index:20;pointer-events:none;transition:opacity .8s ease .3s}   /* 説明は画像の上、見出しは画像の下 */
@@ -152,7 +136,7 @@ body.v:not(.loading) .hud{transition:none}
 }
 .d-ui{opacity:0;transition:opacity .5s ease}
 .detail.on .d-ui{opacity:1;transition-delay:.35s}
-.detail:focus,.site:focus,.card:focus{outline:none}
+.detail:focus,.card:focus{outline:none}
 .d-bot{position:absolute;left:var(--pad);right:var(--pad);bottom:26px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px}
 .d-bot h3{font-size:12px;font-weight:400;letter-spacing:.03em;line-height:1.6}
 .d-ctl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}
@@ -219,9 +203,6 @@ body.v:not(.loading) .hud{transition:none}
 </main>
 
 <!-- 全画面ビュー -->
-<div class="site" id="site" hidden role="dialog" aria-modal="true" aria-label="サイトのプレビュー" tabindex="-1">
-  <div class="s-win"><div class="s-bar"><a id="sLink" target="_blank" rel="noopener"></a><button type="button" id="sClose" aria-label="閉じる">×</button></div><div class="s-body" id="sBody"></div></div>
-</div>
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="実績の詳細" tabindex="-1">
   <div class="media" id="media"></div>
   <div class="d-ui d-bot">
@@ -275,9 +256,9 @@ const W = [
     m:[{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
   { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
-  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/', site:true,
+  { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
     m:[{v:'media/moonmade/loop.mp4',p:'media/moonmade/poster.webp',ms:11400},{i:'media/moonmade/01.webp'},{i:'media/moonmade/02.webp'},{i:'media/moonmade/03.webp'},{i:'media/moonmade/04.webp'},{i:'media/moonmade/05.webp'}] },
-  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/', site:true,
+  { s:'tyny', n:'TYNY', e:'ニューヨークを題材にしたTシャツブランド', en:'A T-shirt brand inspired by New York', d:'ニューヨークを題材にしたTシャツブランド「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
     m:[{v:'media/tyny/loop.mp4',p:'media/tyny/poster.webp',ms:13800},{i:'media/tyny/01.webp'},{i:'media/tyny/02.webp'},{i:'media/tyny/03.webp'}] },
   { s:'inoli', n:'inOli', e:'創業85年、オリーブ農園発のスキンケアブランド', en:'Skincare from an 85-year-old olive farm', d:'創業85年、オリーブ農園発スキンケアブランド「inOli」', t:['ブランディング','トータルクリエイティブ'],
     m:[{i:A+'00.DDSUy7Rt_22Ko6F.webp'},{i:A+'strip-02.D_GkHCCJ_Z1ycA8w.webp'},{v:'/works/inoli/loop-01.mp4',p:A+'video-01.Btjo7L6a.webp'},{i:A+'03.CbQkgRBW_vjraP.webp'}] },
@@ -447,8 +428,7 @@ function setActive(a) {
 const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, sRamp = 0, last = 0;
 function showStrip(i) {
   clearStrip(); sIdx = i; sOff = 0; sHold = 0; sRamp = 0;
-  strip.classList.toggle('win', !!W[i].site);
-  sItems = (W[i].site ? W[i].m.slice(0, 1) : W[i].m).map(m => {
+  sItems = W[i].m.map(m => {
     const el = document.createElement(m.v ? 'video' : 'img');
     if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'none'; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
     strip.appendChild(el); return { el, vis: null };
@@ -460,7 +440,6 @@ function clearStrip() { sItems.forEach(o => { if (o.el.tagName === 'VIDEO') { o.
 let sT, uT;
 function hideStrip(now) { if (sIdx < 0 || !strip.classList.contains('on')) return; clearTimeout(uT); cards[sIdx].el.classList.remove('under'); strip.classList.toggle('cut', !!now); strip.classList.remove('on'); clearTimeout(sT); sT = setTimeout(() => { if (!strip.classList.contains('on')) clearStrip(); }, now ? 0 : 200); }
 function moveStrip() {
-  if (strip.classList.contains('win')) { sItems.forEach(o => { if (!o.vis) { o.vis = true; if (o.el.tagName === 'VIDEO') o.el.play().catch(() => {}); } }); return; }
   const total = sItems.length * cw, view = V ? innerWidth : cw, left = (view - cw) / 2;
   sItems.forEach((o, k) => {
     const x = mod(k * cw - sOff + left + cw + 2, total) - cw - 2, vis = x < view && x > -cw - 2;
@@ -501,7 +480,7 @@ document.querySelector('main').addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => {
   if (!drag) return;
-  if (V && !dragged && Math.abs(e.clientX - drag.x0) > 6 && Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0) && strip.classList.contains('on') && !strip.classList.contains('win')) { drag.cross = true; dragged = true; }
+  if (V && !dragged && Math.abs(e.clientX - drag.x0) > 6 && Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0) && strip.classList.contains('on')) { drag.cross = true; dragged = true; }
   if (drag.cross) { sOff = drag.s0 - (e.clientX - drag.x0); sHold = 250; sRamp = 0; return; }
   const dx = axis(e) - drag.x;
   if (!dragged && Math.abs(dx) > 6) { dragged = true; stage.classList.add('drag'); }
@@ -582,27 +561,9 @@ addEventListener('pointerup', e => {
 });
 media.addEventListener('click', () => { if (!swiped && mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
 
-/* ---------- Webサイトの案件：本物のサイトを窓で開く ---------- */
-const site = $('site'), sBody = $('sBody'); let siteT;
-function openSite(i) {
-  const w = W[i], f = document.createElement('iframe'); clearTimeout(siteT); mode = 'site';
-  $('sLink').href = w.u; $('sLink').textContent = new URL(w.u).host + ' ↗';
-  sBody.textContent = ''; sBody.style.backgroundImage = `url(${U(w.m[0].p)})`;
-  f.title = w.n + ' のサイト'; f.onload = () => f.classList.add('ok'); f.src = w.u; sBody.appendChild(f);
-  site.hidden = false; void site.offsetWidth; site.classList.add('on'); site.focus({ preventScroll: true });
-}
-function closeSite() {
-  if (mode !== 'site') return; site.classList.remove('on'); mode = 'ring';
-  siteT = setTimeout(() => { site.hidden = true; sBody.textContent = ''; cards[act].el.focus({ preventScroll: true }); }, 360);
-}
-$('sClose').addEventListener('click', closeSite);
-site.addEventListener('click', e => { if (e.target === site) closeSite(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closeSite(); });
-
 function openDetail() {
   if (mode !== 'ring') return;
   const i = mod(settled, N);
-  if (W[i].site) return openSite(i);
   const k0 = sIdx === i && sItems.length ? mod(Math.round(sOff / cw), sItems.length) : 0;   // いま中央に見えている1枚から開く
   mode = 'detail'; hideStrip(true);
   detail.hidden = false;
