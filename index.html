@@ -69,7 +69,7 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
 
 /* ---------- 選択中の実績の情報 ---------- */
-.hud{position:fixed;left:50%;top:calc(var(--head) + (100vh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
+.hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
 body.loading .hud{opacity:0}
 .hud h2{font-size:16px;font-weight:700;letter-spacing:.05em}
 .desc{margin-top:5px;font-size:13px;line-height:1.6;color:#d6d6d2}
@@ -77,6 +77,24 @@ body.loading .hud{opacity:0}
 .tags span{font-size:11px;line-height:1;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.16);color:#f3f3f0}
 .hud .swap{animation:hudin .5s var(--ease)}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 案件数のゲージ ---------- */
+.gauge{position:fixed;left:50%;bottom:16px;width:min(420px,70vw);transform:translateX(-50%);z-index:21;display:flex;gap:4px;transition:opacity .8s ease .4s}
+body.loading .gauge{opacity:0}
+.gauge button{flex:1;height:24px;display:grid;align-items:center}
+.gauge button::before{content:"";height:3px;border-radius:2px;background:rgba(255,255,255,.32);transition:background .3s}
+.gauge button:hover::before{background:rgba(255,255,255,.7)}
+.gauge button.on::before{background:var(--g)}
+
+/* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
+body.v main{--hud:158px;touch-action:none}
+body.v .stage-wrap{-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+body.v .hud{top:auto;bottom:0;padding-top:10px;width:82vw}
+.desc{word-break:auto-phrase;text-wrap:pretty}
+body.v .gauge{left:auto;right:7px;top:calc(var(--head) + (100% - var(--head) - 158px) / 2);bottom:auto;transform:translateY(-50%);width:20px;height:min(300px,46%);flex-direction:column}
+body.v .gauge button{height:auto;align-items:stretch;justify-items:center}
+body.v .gauge button::before{width:3px;height:auto}
+.media{touch-action:none}
 
 /* ---------- 全画面ビュー ---------- */
 .detail{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,0);transition:background .6s ease,backdrop-filter .6s ease}
@@ -158,6 +176,7 @@ body.loading .hud{opacity:0}
     <p class="desc" id="hDesc"></p>
     <div class="tags" id="hTags"></div></div>
   </section>
+  <nav class="gauge" id="gauge" aria-label="案件を選ぶ"></nav>
 </main>
 
 <!-- 全画面ビュー -->
@@ -262,7 +281,7 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 const coverOf = w => U(w.m[0].p || w.m[0].i);
-let cw = 600, R = 1500;
+let cw = 600, R = 1500, V = false, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
@@ -284,9 +303,11 @@ function loadCover(i) { const c = cards[i]; if (!c.img.src) c.img.src = coverOf(
 function size() {
   const vw = innerWidth, vh = innerHeight, cs = getComputedStyle(document.documentElement);
   const px = v => parseFloat(cs.getPropertyValue(v));
-  const availH = vh - px('--head') - px('--hud') - (vw < 860 ? 28 : 44);
-  cw = Math.max(220, Math.min(vw * (vw < 860 ? .84 : .54), availH * RATIO));
-  R = (cw * 1.12) / (2 * Math.sin(ANG * Math.PI / 360));
+  V = vw < 860 && vh > vw; document.body.classList.toggle('v', V);
+  if (V) cw = Math.min(vw * .82, (vh - px('--head') - 158) * .52 * RATIO);
+  else cw = Math.max(220, Math.min(vw * (vw < 860 ? .84 : .54), (vh - px('--head') - px('--hud') - (vw < 860 ? 28 : 44)) * RATIO));
+  STEP = V ? cw / RATIO * 1.1 : cw * 1.12;
+  R = STEP / (2 * Math.sin(ANG * Math.PI / 360));
   const st = document.documentElement.style;
   st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
   st.setProperty('--R', R + 'px'); st.setProperty('--P', cw * 2.4 + 'px');
@@ -294,6 +315,10 @@ function size() {
   if (mode === 'detail') placeMedia();
 }
 addEventListener('resize', size);
+
+/* 案件数のゲージ */
+function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); }
+W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
 
 /* ---------- 毎フレームの描画 ---------- */
 function layout() {
@@ -304,7 +329,7 @@ function layout() {
     const hide = a > 3.3 || i === hiddenIdx;
     if (hide) { if (c.hid !== true) { c.el.style.visibility = 'hidden'; c.hid = true; } continue; }
     if (c.hid !== false) { c.el.style.visibility = 'visible'; c.hid = false; loadCover(i); }
-    c.el.style.transform = `rotateY(${(rel * ANG).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
+    c.el.style.transform = `${V ? 'rotateX' : 'rotateY'}(${(rel * ANG * (V ? -1 : 1)).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
     c.el.style.opacity = a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
   }
 }
@@ -315,9 +340,9 @@ function frame() {
   vel = pos - prev;
   if (vel !== 0 || dirty) {
     dirty = false; layout();
-    const pv = Math.abs(vel) * cw * 1.12;                       // px / frame
+    const pv = Math.abs(vel) * STEP;                       // px / frame
     const sd = reduce ? 0 : Math.min(26, pv * .32);
-    if (sd > .5) { mbk.setAttribute('stdDeviation', sd.toFixed(1) + ' 0'); stage.style.filter = 'url(#mb)'; }
+    if (sd > .5) { mbk.setAttribute('stdDeviation', V ? '0 ' + sd.toFixed(1) : sd.toFixed(1) + ' 0'); stage.style.filter = 'url(#mb)'; }
     else stage.style.filter = '';
     const a = mod(Math.round(pos), N);
     if (a !== act) setActive(a);
@@ -333,6 +358,7 @@ function setActive(a) {
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; fillTags($('hTags'), w);
+  [...$('gauge').children].forEach((b, j) => b.classList.toggle('on', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], mv = w.m.find(x => x.v);
@@ -378,22 +404,23 @@ addEventListener('wheel', e => {
 }, { passive: false });
 
 let drag = null, dragged = false;
-stage.addEventListener('pointerdown', e => {
+const axis = e => V ? e.clientY : e.clientX;
+document.querySelector('main').addEventListener('pointerdown', e => {
   if (mode !== 'ring' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  drag = { x: e.clientX, t0: target, lx: e.clientX, lt: performance.now(), vx: 0 }; dragged = false;
+  drag = { x: axis(e), t0: target, lx: axis(e), lt: performance.now(), vx: 0 }; dragged = false;
 });
 addEventListener('pointermove', e => {
   if (!drag) return;
-  const dx = e.clientX - drag.x;
+  const dx = axis(e) - drag.x;
   if (!dragged && Math.abs(dx) > 6) { dragged = true; stage.classList.add('drag'); }
   if (dragged) {
-    target = drag.t0 - dx / (cw * 1.12);
-    const now = performance.now(); drag.vx = (e.clientX - drag.lx) / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
+    target = drag.t0 - dx / STEP;
+    const now = performance.now(); drag.vx = (axis(e) - drag.lx) / Math.max(1, now - drag.lt); drag.lx = axis(e); drag.lt = now;
   }
 });
 function endDrag() {
   if (!drag) return;
-  if (dragged) { target -= drag.vx * .22; snap(); }
+  if (dragged) { target -= drag.vx * (V ? .3 : .22); snap(); }
   drag = null; stage.classList.remove('drag');
   setTimeout(() => dragged = false, 0);
 }
@@ -408,12 +435,12 @@ ring.addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (mode === 'detail') closeDetail(); else if (mode === 'index') closeIndex(); return; }
   if (mode === 'ring') {
-    if (e.key === 'ArrowRight') go(settled + 1);
-    else if (e.key === 'ArrowLeft') go(settled - 1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(settled + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(settled - 1);
     else if (e.key === 'Enter' && !e.target.closest('a,button')) openDetail();
   } else if (mode === 'detail') {
-    if (e.key === 'ArrowRight') stepDetail(1);
-    else if (e.key === 'ArrowLeft') stepDetail(-1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepDetail(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepDetail(-1);
   }
 });
 
@@ -455,7 +482,13 @@ function showSlide(k, instant) {
   clearTimeout(slideT);
   if (w.m.length > 1 && !reduce) slideT = setTimeout(() => { if (mode === 'detail') showSlide((sK + 1) % w.m.length); }, m.ms || 5000);
 }
-media.addEventListener('click', () => { if (mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
+let sw = null, swiped = false;                       // 全画面表示はスワイプで前後の案件へ
+media.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY }; swiped = false; });
+addEventListener('pointerup', e => {
+  if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; sw = null;
+  if (mode === 'detail' && Math.abs(d) > 45) { swiped = true; stepDetail(d < 0 ? 1 : -1); }
+});
+media.addEventListener('click', () => { if (!swiped && mode === 'detail' && W[dIdx].m.length > 1) showSlide((sK + 1) % W[dIdx].m.length); });
 
 function openDetail() {
   if (mode !== 'ring') return;
@@ -503,7 +536,7 @@ const index = $('index'), iList = $('iList');
 W.forEach((w, i) => {
   const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
   const t = document.createElement('span'); t.className = 't'; t.textContent = w.n;
-  b.append(t); b.addEventListener('click', () => { closeIndex(); const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); });
+  b.append(t); b.addEventListener('click', () => { closeIndex(); goTo(i); });
   li.appendChild(b); iList.appendChild(li);
 });
 function openIndex() {
