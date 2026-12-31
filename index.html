@@ -59,13 +59,17 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .stage{position:absolute;inset:0;display:grid;place-items:center;perspective:var(--P);touch-action:none;cursor:grab}
 .stage.drag{cursor:grabbing}
 .ring{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translateZ(calc(var(--R) * -1))}
-.card{position:absolute;inset:0;display:block;overflow:hidden;background:#101010;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;cursor:pointer}
-.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.8);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.card{position:absolute;inset:0;display:block;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;cursor:pointer}
+/* カードは細い短冊に分けて、前後にあるときだけ円筒のように曲げる */
+.card .sl{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;left:calc(var(--k) * var(--w) / var(--n));top:0;width:calc(var(--w) / var(--n) + 2px);height:var(--h)}
+.card .sl img{left:calc(var(--k) * var(--w) / var(--n) * -1);top:0;width:calc(var(--w) + 2px);height:calc(var(--h) + 2px)}
+body.v .card .sl{left:0;top:calc(var(--k) * var(--h) / var(--n));width:var(--w);height:calc(var(--h) / var(--n) + 2px)}
+body.v .card .sl img{left:0;top:calc(var(--k) * var(--h) / var(--n) * -1)}
+.card img{position:absolute;max-width:none;object-fit:cover;opacity:0;transition:opacity .7s ease,filter .6s ease;filter:grayscale(1) brightness(.8);pointer-events:none;-webkit-user-drag:none;user-select:none}
 .card img.ok{opacity:1}
-.card video.ok{opacity:1}
-.card.act img,.card.act video{filter:none}
+.card.act img{filter:none}
 .card.under{opacity:0!important}
-.card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
+.card .ph{background:#101010;position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
 
 /* ---------- 止まった案件の画像・動画を横に流す帯 ---------- */
 .strip{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .18s ease}
@@ -309,18 +313,24 @@ let cw = 600, R = 1500, V = false, UP = 54, DN = 32,   // UP・DN = 画像の上
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
+const SL = 10, BEND = 78;   // 短冊の数、前後のカードの曲がり具合（度）
+
 /* ---------- カードを並べる ---------- */
 const cards = W.map((w, i) => {
   const el = document.createElement('button');
   el.type = 'button'; el.className = 'card'; el.dataset.i = i;
   el.setAttribute('aria-label', w.d);
   const ph = document.createElement('span'); ph.className = 'ph'; ph.textContent = w.n;
-  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.draggable = false;
-  img.onload = () => { img.classList.add('ok'); ph.remove(); };
-  el.append(ph, img); ring.appendChild(el);
-  return { el, img, hid: null, vid: null };
+  const sl = Array.from({ length: SL }, (_, k) => {
+    const b = document.createElement('span'), img = new Image(); b.className = 'sl'; b.style.setProperty('--k', k);
+    img.alt = ''; img.decoding = 'async'; img.draggable = false;
+    img.onload = () => { img.classList.add('ok'); ph.remove(); };
+    b.appendChild(img); el.appendChild(b); return { b, img };
+  });
+  el.append(ph); el.style.setProperty('--n', SL); ring.appendChild(el);
+  return { el, sl, hid: null, bend: null, op: null };
 });
-function loadCover(i) { const c = cards[i]; if (!c.img.src) c.img.src = coverOf(W[i]); }
+function loadCover(i) { const c = cards[i]; if (!c.sl[0].img.src) c.sl.forEach(o => o.img.src = coverOf(W[i])); }
 
 function size() {
   const vw = innerWidth, vh = innerHeight, cs = getComputedStyle(document.documentElement);
@@ -344,6 +354,15 @@ function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 
 W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
 
 /* ---------- 毎フレームの描画 ---------- */
+function bendCard(c, deg) {   // 真ん中では平ら、離れるほど丸く
+  const key = deg.toFixed(2) + V + cw; if (key === c.bend) return; c.bend = key;
+  const L = V ? cw / RATIO : cw, b = deg * Math.PI / 180, r = b > .001 ? L / b : 0;
+  c.sl.forEach((o, k) => {
+    if (!r) { o.b.style.transform = ''; return; }
+    const u = (k + .5) / SL - .5, f = u * b, d = (r * Math.sin(f) - u * L).toFixed(2), z = (r * (Math.cos(f) - 1)).toFixed(2), g = (u * deg * (V ? -1 : 1)).toFixed(2);
+    o.b.style.transform = V ? `translate3d(0,${d}px,${z}px) rotateX(${g}deg)` : `translate3d(${d}px,0,${z}px) rotateY(${g}deg)`;
+  });
+}
 function layout() {
   for (let i = 0; i < N; i++) {
     const c = cards[i];
@@ -355,7 +374,9 @@ function layout() {
     // 縦のときは、前後の案件を文字の高さ分だけ離す
     const dy = V ? (rel > 0 ? DN : UP) * Math.max(-1, Math.min(1, rel)) : 0;
     c.el.style.transform = `${dy ? `translateY(${dy.toFixed(1)}px) ` : ''}${V ? 'rotateX' : 'rotateY'}(${(rel * ANG * (V ? -1 : 1)).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
-    c.el.style.opacity = V ? (a > 1.2 ? Math.max(0, (1.7 - a) * 2).toFixed(3) : '') : a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
+    const op = V ? (a > 1.2 ? Math.max(0, (1.7 - a) * 2).toFixed(3) : '') : a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
+    if (op !== c.op) { c.op = op; c.sl.forEach(o => o.b.style.opacity = op); }
+    bendCard(c, Math.min(1, a) * BEND);
   }
 }
 function frame(now) {
