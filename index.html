@@ -45,11 +45,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
 .brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
-.burger{position:relative;width:44px;height:44px;margin-right:-11px;color:#f3f3f0}
+.burger{position:relative;width:44px;height:44px;margin-right:-11px;color:var(--g)}
 .burger i{position:absolute;left:11px;right:11px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .35s var(--ease)}
 .burger i:first-child{transform:translateY(-4px)}
 .burger i:last-child{transform:translateY(4px)}
-.burger:hover{color:var(--g)}
 body.menu .burger i:first-child{transform:rotate(45deg)}
 body.menu .burger i:last-child{transform:rotate(-45deg)}
 
