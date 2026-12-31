@@ -97,12 +97,13 @@ body.loading .hud{opacity:0}
 @keyframes hudin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ---------- 案件数のゲージ ---------- */
-.gauge{position:fixed;left:50%;bottom:calc(var(--hud) / 2 - 20px * var(--u));width:min(420px * var(--u),70vw);transform:translateX(-50%);z-index:21;display:flex;gap:calc(4px * var(--u));transition:opacity .8s ease .4s}
+.gauge{position:fixed;left:50%;bottom:calc(var(--hud) / 2 - 12px * var(--u));width:min(220px * var(--u),46vw);height:calc(24px * var(--u));transform:translateX(-50%);z-index:21;display:flex;transition:opacity .8s ease .4s;
+  background:linear-gradient(90deg,var(--g) calc(100% / var(--n)),transparent 0) var(--x,0) 50%/100% calc(2px * var(--u)) repeat-x,linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) 0 50%/100% 1px no-repeat}
+.gauge::before,.gauge::after{position:absolute;top:50%;transform:translateY(-50%);font-size:calc(11px * var(--u));line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#f4f4f1}
+.gauge::before{content:attr(data-now);right:calc(100% + 14px * var(--u))}
+.gauge::after{content:attr(data-all);left:calc(100% + 14px * var(--u));opacity:.5}
 body.loading .gauge{opacity:0}
-.gauge button{flex:1;height:calc(24px * var(--u));display:grid;align-items:center}
-.gauge button::before{content:"";height:calc(3px * var(--u));border-radius:2px;background:rgba(255,255,255,.32);transition:background .3s}
-.gauge button:hover::before{background:rgba(255,255,255,.7)}
-.gauge button.on::before{background:var(--g)}
+.gauge button{flex:1;height:100%}
 
 /* ---------- スマホ縦持ち：縦に回して、前後の案件を上下に見せる ---------- */
 body.v{--up:calc(54px * var(--u));--dn:calc(32px * var(--u));--shift:calc((var(--up) - var(--dn)) / 2);--mid:calc(50% + var(--shift))}
@@ -366,7 +367,7 @@ function warm(i) {
 const cool = () => { queue = []; if (busy) { busy.abort(); busy = null; } };
 const coverOf = w => small(w.s, w.m[0].p || w.m[0].i);
 let cw = 600, R = 1500, V = false, UP = 54, DN = 32,   // UP・DN = 画像の上（説明）と下（見出し）の高さ
-   MID = 1.05, SCALE = .9 * MID, STEP = 672, UI = 1;   // MID = 真ん中だけ前後より何倍大きいか
+   MID = 1.05, SCALE = .9 * MID, STEP = 672, UI = 1, gw = 0;   // MID = 真ん中だけ前後より何倍大きいか
      // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
@@ -409,11 +410,12 @@ function size() {
   st.setProperty('--u', UI.toFixed(3)); st.setProperty('--head', head + 'px'); st.setProperty('--hud', foot + 'px');
   st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
   st.setProperty('--R', R + 'px'); st.setProperty('--P', cw * 2.4 + 'px');
-  dirty = true;
+  gw = $('gauge').clientWidth; dirty = true;
 }
 addEventListener('resize', size);
 
-/* 案件数のゲージ */
+/* 案件数のゲージ（細い線の上を緑が滑る。押すとその案件へ） */
+$('gauge').dataset.all = N; $('gauge').style.setProperty('--n', N);
 function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); }
 W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
 
@@ -449,7 +451,7 @@ function frame(now) {
   if (Math.abs(target - pos) < .0004) pos = target;
   vel = pos - prev;
   if (vel !== 0 || dirty) {
-    dirty = false; layout();
+    dirty = false; layout(); if (gw) $('gauge').style.setProperty('--x', (mod(pos, N) / N * gw).toFixed(1) + 'px');
     const pv = Math.abs(vel) * STEP;                       // px / frame
     const sd = reduce ? 0 : Math.min(26, pv * .32);
     if (sd > .5) { mbk.setAttribute('stdDeviation', V ? '0 ' + sd.toFixed(1) : sd.toFixed(1) + ' 0'); stage.style.filter = 'url(#mb)'; }
@@ -472,7 +474,7 @@ function setActive(a) {
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
-  [...$('gauge').children].forEach((b, j) => b.classList.toggle('on', j === a));
+  $('gauge').dataset.now = a + 1; [...$('gauge').children].forEach((b, j) => b.toggleAttribute('aria-current', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], b = 'media/bg/' + w.s, mv = BG_VIDEO.includes(w.s), dim = BG_DIM[w.s];
