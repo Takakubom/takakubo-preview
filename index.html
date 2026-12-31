@@ -99,9 +99,6 @@ body.loading .hud{opacity:0}
 /* ---------- 案件数のゲージ ---------- */
 .gauge{position:fixed;left:50%;bottom:calc(var(--hud) / 2 - 12px * var(--u));width:min(220px * var(--u),46vw);height:calc(24px * var(--u));transform:translateX(-50%);z-index:21;display:flex;transition:opacity .8s ease .4s;
   background:linear-gradient(90deg,var(--g) calc(100% / var(--n)),transparent 0) var(--x,0) 50%/100% calc(2px * var(--u)) repeat-x,linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) 0 50%/100% 1px no-repeat}
-.gauge::before,.gauge::after{position:absolute;top:50%;transform:translateY(-50%);font-size:calc(11px * var(--u));line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#f4f4f1}
-.gauge::before{content:attr(data-now);right:calc(100% + 14px * var(--u))}
-.gauge::after{content:attr(data-all);left:calc(100% + 14px * var(--u));opacity:.5}
 body.loading .gauge{opacity:0}
 .gauge button{flex:1;height:100%}
 
@@ -415,7 +412,7 @@ function size() {
 addEventListener('resize', size);
 
 /* 案件数のゲージ（細い線の上を緑が滑る。押すとその案件へ） */
-$('gauge').dataset.all = N; $('gauge').style.setProperty('--n', N);
+$('gauge').style.setProperty('--n', N);
 function goTo(i) { const cur = mod(settled, N); go(settled + (mod(i - cur + N / 2, N) - N / 2)); }
 W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.n); b.addEventListener('click', () => { if (mode === 'ring' && !dragged) goTo(i); }); $('gauge').appendChild(b); });
 
@@ -474,7 +471,7 @@ function setActive(a) {
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; $('hEn').textContent = w.en;
   $('hCount').textContent = `${a + 1} / ${N}`; $('hCount').setAttribute('aria-label', `${N}件中${a + 1}件目。一覧を開く`);
-  $('gauge').dataset.now = a + 1; [...$('gauge').children].forEach((b, j) => b.toggleAttribute('aria-current', j === a));
+  [...$('gauge').children].forEach((b, j) => b.toggleAttribute('aria-current', j === a));
   const h = $('hud'); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap');
   clearTimeout(bgT); bgT = setTimeout(() => {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], b = 'media/bg/' + w.s, mv = BG_VIDEO.includes(w.s), dim = BG_DIM[w.s];
