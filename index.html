@@ -138,18 +138,20 @@ body.v:not(.loading) .hud{transition:none}
 .d-ctl a:hover,.d-ctl button:hover{color:var(--g)}
 @media (max-width:860px){.d-bot{flex-direction:column;align-items:stretch}.d-ctl a{margin-right:auto}}
 
-/* ---------- 実績一覧（メニュー兼用） ---------- */
-.index{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.97);overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .35s ease}
+/* ---------- メニュー（リンク＋実績一覧） ---------- */
+.index{position:fixed;inset:0;z-index:60;background:#050505;overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .3s ease}
 .index[hidden]{display:none}
 .index.on{opacity:1}
-.index-in{height:100%;overflow:auto;overscroll-behavior:contain;padding:18px max(var(--pad),calc((100vw - 980px) / 2)) 48px}
-.index ol{list-style:none}
-.index li button{display:block;width:100%;text-align:left;padding:11px 0;transition:color .2s,padding .3s var(--ease)}
-.index li button:hover{color:var(--g);padding-left:12px}
-.index li .t{font-size:13px;letter-spacing:.03em;line-height:1.5}
-.index nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(14px,4vw,24px);margin-bottom:22px;font-size:12px;letter-spacing:.06em}
-.index nav a:hover{color:var(--g)}
-.index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:8px 14px;border-radius:99px}
+.index-in{height:100%;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,5vh,64px) var(--pad) 40px}
+.index nav{display:flex;flex-direction:column;align-items:flex-start;}
+.index nav a{padding:11px 0;font-size:20px;letter-spacing:.04em;line-height:1.4}
+.index nav .cta{color:var(--g)}
+.index ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:0 14px}
+.index li button{display:block;width:100%;text-align:left;padding:8px 0;transition:color .2s}
+.index li .t{display:block;font-size:11.5px;letter-spacing:.02em;line-height:1.5;color:#b4b4af}
+.index nav a:hover,.index li button:hover .t{color:var(--g)}
+.index:not(.works) ol,.index.works nav{display:none}   /* ☰ はリンクだけ、「1 / 19」は案件一覧だけ */
+@media (min-width:861px){.index nav a{font-size:26px}.index ol{max-width:640px}.index li .t{font-size:13px}}
 
 /* ---------- オープニング ---------- */
 /* Safari のバーが起動画面の緑を拾わないように、fixed と background-color は使わない */
@@ -580,13 +582,13 @@ W.forEach((w, i) => {
   b.append(t); b.addEventListener('click', () => { closeIndex(); goTo(i); });
   li.appendChild(b); iList.appendChild(li);
 });
-function openIndex() {
+function openIndex(works) {
   if (mode === 'detail') closeDetail();
   if (mode === 'index' || mode === 'intro') return;
-  mode = 'index'; index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); document.body.classList.add('menu'); $('burger').setAttribute('aria-expanded', 'true');
+  mode = 'index'; index.classList.toggle('works', !!works); index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); document.body.classList.add('menu'); $('burger').setAttribute('aria-expanded', 'true');
 }
 function closeIndex() { if (mode !== 'index') return; mode = 'ring'; document.body.classList.remove('menu'); $('burger').setAttribute('aria-expanded', 'false'); index.classList.remove('on'); setTimeout(() => index.hidden = true, 360); }
-document.querySelectorAll('[data-open-index]').forEach(b => b.addEventListener('click', () => mode === 'index' ? closeIndex() : openIndex()));
+document.querySelectorAll('[data-open-index]').forEach(b => b.addEventListener('click', () => mode === 'index' ? closeIndex() : openIndex(b.id === 'hCount')));
 
 /* ---------- オープニング ---------- */
 size(); layout(); requestAnimationFrame(frame);
