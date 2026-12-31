@@ -301,7 +301,8 @@ const stage = $('stage'), ring = $('ring'), mbk = $('mbk');
 const U = p => p[0] === '/' ? BASE + p : p;   // / 始まりは本番サイト、それ以外はこのプレビューの中
 const coverOf = w => U(w.m[0].p || w.m[0].i);
 let cw = 600, R = 1500, V = false, UP = 54, DN = 32,   // UP・DN = 画像の上（説明）と下（見出し）の高さ
-   SCALE = .9, STEP = 672;   // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
+   SCALE = .99, MID = 1.1, STEP = 672;   // MID = 真ん中だけ前後より何倍大きいか
+     // V = スマホ縦持ち（縦回転）、STEP = 1件分の移動量(px)
 let pos = reduce ? 0 : -2.6, target = 0, settled = 0, vel = 0, act = -1, hiddenIdx = -1, dirty = true;
 let mode = 'intro';   // intro | ring | detail | index
 
@@ -331,7 +332,7 @@ function size() {
   if (V) cw = Math.min(vw * .86, (vh - px('--head') - UP - DN) * .52 * RATIO);
   else cw = Math.max(220, Math.min(vw * (vw < 860 ? .84 : .54), (vh - px('--head') - 112 - (vw < 860 ? 28 : 44)) * RATIO));
   cw *= SCALE;
-  STEP = V ? cw / RATIO * 1.2 : cw * 1.12;
+  STEP = V ? cw / RATIO * 1.25 / MID : cw * 1.17 / MID;
   R = STEP / (2 * Math.sin(ANG * Math.PI / 360));
   const st = document.documentElement.style;
   st.setProperty('--w', cw + 'px'); st.setProperty('--h', cw / RATIO + 'px');
@@ -364,7 +365,7 @@ function layout() {
     if (c.hid !== false) { c.el.style.visibility = 'visible'; c.hid = false; loadCover(i); }
     // 縦のときは、前後の案件を文字の高さ分だけ離す
     const dy = V ? (rel > 0 ? DN : UP) * Math.max(-1, Math.min(1, rel)) : 0;
-    c.el.style.transform = `${dy ? `translateY(${dy.toFixed(1)}px) ` : ''}${V ? 'rotateX' : 'rotateY'}(${(rel * ANG * (V ? -1 : 1)).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
+    c.el.style.transform = `${dy ? `translateY(${dy.toFixed(1)}px) ` : ''}${V ? 'rotateX' : 'rotateY'}(${(rel * ANG * (V ? -1 : 1)).toFixed(3)}deg) translateZ(${R.toFixed(1)}px) scale(${(1 + (1 / MID - 1) * Math.min(1, a)).toFixed(4)})`;
     const op = V ? (a > 1.2 ? Math.max(0, (1.7 - a) * 2).toFixed(3) : '') : a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
     if (op !== c.op) { c.op = op; c.sl.forEach(o => o.b.style.opacity = op); }
     bendCard(c, Math.min(1, a) * BEND);
