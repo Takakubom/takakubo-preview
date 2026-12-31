@@ -179,7 +179,8 @@ body.v .d-in{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .intro.out{display:none}
 /* 起動アニメのあと：実績の画像が、前の画像の上にどんどん不規則に重なる */
 .burst{position:absolute;inset:0;z-index:110;overflow:hidden;pointer-events:none}
-.burst.bg-g{background-image:linear-gradient(var(--g),var(--g))}
+.burst>div{position:absolute;inset:0}
+.burst .bg-g{background-image:linear-gradient(var(--g),var(--g))}
 .burst img,.burst video{position:absolute;object-fit:cover;visibility:hidden}
 body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:none}
 .intro__search{background:#fff;letter-spacing:.08em;inline-size:min(76vw,21rem);color:var(--g);white-space:nowrap;border-radius:999px;align-items:center;gap:.6rem;padding:.65rem 1.4rem;font-size:clamp(.894rem,.858rem + .22vw,1.031rem);font-weight:500;animation:.45s both intro-search;display:flex;overflow:hidden}
@@ -609,7 +610,7 @@ function start() {   // トップを動かし始める
   let k = 3; const more = setInterval(() => { loadCover(mod(k, N)); loadCover(mod(-k, N)); if (++k > N / 2 + 1) clearInterval(more); }, 180);
 }
 /* 起動：緑の画面に打ち込み → 写真と動画が、前の1枚の上に高速で不規則に重なる
-   → 真ん中に窓が開いて、後ろで再生中の1件目の動画が見える → 周りが一気に消える */
+   → 真ん中に窓が開いて、後ろで再生中の1件目の動画が見える → ピントが合うように、周りがぼけて消える */
 const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
 (async () => {
   const intro = $('intro'), body = document.body;
@@ -621,7 +622,7 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
   body.classList.add('opening');
   await wait(1300);
   while (performance.now() - t0 < 2600 && !all.every(m => m.ready)) await wait(50);   // 回線が遅いときは、読めた分だけで始める
-  const seq = all.filter(m => m.ready), box = document.createElement('div'); box.className = 'burst'; body.appendChild(box);
+  const seq = all.filter(m => m.ready), box = document.createElement('div'), pile = document.createElement('div'); box.className = 'burst'; box.appendChild(pile); body.appendChild(box);
   body.classList.remove('loading');
   showStrip(0);   // 1件目の動画は、この裏で先に再生しておく
   const vw = innerWidth, vh = innerHeight, port = vh > vw;
@@ -634,7 +635,7 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
     let x, y, n = 0;   // 直前の1枚とは違う場所に置く
     do { x = rnd(-.32, .32) * vw; y = rnd(-.36, .36) * vh; } while (++n < 12 && Math.hypot((x - px) / vw, (y - py) / vh) < .24);
     if (big) { x *= .35; y *= .35; } px = x; py = y;
-    Object.assign(m.style, { left: vw / 2 + x - w / 2 + 'px', top: vh / 2 + y - h / 2 + 'px', width: w + 'px', height: h + 'px' }); box.appendChild(m);
+    Object.assign(m.style, { left: vw / 2 + x - w / 2 + 'px', top: vh / 2 + y - h / 2 + 'px', width: w + 'px', height: h + 'px' }); pile.appendChild(m);
     if (film) m.play().catch(() => {});
     put(m, t); t += Math.max(48, 120 - k * 7);   // だんだん速く
   });
@@ -642,10 +643,14 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
   // 真ん中の案件とまったく同じ位置・大きさの窓を開ける
   const w = cw, h = cw / RATIO, y = document.querySelector('.hud').getBoundingClientRect().top, x = (vw - w) / 2;
   const hole = k => { const a = vw / 2 - w / 2 * k, b = vw / 2 + w / 2 * k, c = y + h / 2 - h / 2 * k, d = y + h / 2 + h / 2 * k; return `polygon(0 0,${a}px 0,${a}px ${d}px,${b}px ${d}px,${b}px ${c}px,${a}px ${c}px,${a}px 0,100% 0,100% 100%,0 100%)`; };
-  pos = target; dirty = true; box.classList.add('bg-g'); intro.classList.add('out');
-  await box.animate([{ clipPath: hole(.86) }, { clipPath: hole(1) }], { duration: 480, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' }).finished;
-  seq.forEach(m => { if (m.tagName === 'VIDEO') { m.pause(); m.removeAttribute('src'); m.load(); } });
-  box.remove(); start();   // 周りは一気に消えて、トップが現れる
+  pos = target; dirty = true; pile.classList.add('bg-g'); intro.classList.add('out');
+  seq.forEach(m => { if (m.tagName === 'VIDEO') m.pause(); });
+  // ピントが合うように：真ん中はぼけた状態からくっきり、周りはぼけながら消える
+  box.animate([{ clipPath: hole(.9) }, { clipPath: hole(1) }], { duration: 420, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
+  strip.animate([{ filter: 'blur(18px) brightness(1.25)' }, { filter: 'blur(14px) brightness(1.15)', offset: .22 }, { filter: 'blur(0px) brightness(1)' }], { duration: 820, easing: 'cubic-bezier(.4,0,.2,1)' });
+  await pile.animate([{ filter: 'blur(0px) brightness(1)', opacity: 1, transform: 'scale(1)' }, { filter: 'blur(9px) brightness(.8)', opacity: 1, offset: .45 }, { filter: 'blur(22px) brightness(.45)', opacity: 0, transform: 'scale(1.1)' }], { duration: 820, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).finished;
+  seq.forEach(m => { if (m.tagName === 'VIDEO') { m.removeAttribute('src'); m.load(); } });
+  box.remove(); start();
 })();
 </script>
 </body>
