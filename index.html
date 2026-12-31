@@ -68,6 +68,15 @@ body.loading .stage-wrap{transform:translateY(34vh);opacity:0}
 .card.act::after{opacity:1}
 .card .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:13px;letter-spacing:.08em;color:#6a6a66}
 
+/* ---------- 止まった案件の画像・動画を横に流す帯 ---------- */
+.strip{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .18s ease}
+.strip.on{opacity:1;transition:opacity .5s ease}
+.strip.cut{transition:none;opacity:0}
+.strip>img,.strip>video{position:absolute;left:0;top:0;width:var(--w);height:var(--h);object-fit:cover;will-change:transform}
+.strip b{position:absolute;left:50%;top:0;width:var(--w);height:100%;margin-left:calc(var(--w) / -2);border:2px solid var(--g);z-index:2}
+body.v .strip{width:100%;top:var(--mid)}
+body.v .strip b{box-shadow:0 0 0 100vw rgba(5,5,5,.5)}
+
 /* ---------- 選択中の実績の情報 ---------- */
 .hud{position:fixed;left:50%;top:calc(var(--head) + (100dvh - var(--head) - var(--hud)) / 2 + var(--h) / 2);width:var(--w);height:var(--hud);transform:translateX(-50%);z-index:20;padding-top:16px;transition:opacity .8s ease .3s}
 body.loading .hud{opacity:0}
@@ -184,6 +193,7 @@ body.v:not(.loading) .hud{transition:none}
   <h1 class="sr">高久保デザイン事務所 実績</h1>
   <div class="stage-wrap">
     <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
   </div>
 
   <section class="hud" aria-live="polite">
@@ -352,7 +362,7 @@ function layout() {
     c.el.style.opacity = a > 2.3 ? Math.max(0, 3.3 - a).toFixed(3) : '';
   }
 }
-function frame() {
+function frame(now) {
   const prev = pos;
   pos += (target - pos) * (reduce ? 1 : .085);
   if (Math.abs(target - pos) < .0004) pos = target;
@@ -367,14 +377,15 @@ function frame() {
     if (a !== act) setActive(a);
     hudEl.style.opacity = V && mode !== 'intro' ? Math.max(0, 1 - Math.abs(pos - Math.round(pos)) * 5).toFixed(2) : '';
   }
+  stripTick(now || performance.now());
   requestAnimationFrame(frame);
 }
 
 /* ---------- 選択中の実績が変わったとき ---------- */
-const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, bgC, vidT;
+const bgs = [...document.querySelectorAll('.bg i')]; let bgi = 0, bgT, bgC;
 function clearBg(L) { L.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); L.textContent = ''; }
 function setActive(a) {
-  if (act >= 0) { cards[act].el.classList.remove('act'); dropVideo(act); }
+  if (act >= 0) { cards[act].el.classList.remove('act'); }
   act = a; const w = W[a];
   cards[a].el.classList.add('act');
   $('hTitle').textContent = w.n; $('hDesc').textContent = w.e; fillTags($('hTags'), w);
@@ -394,20 +405,41 @@ function setActive(a) {
     L.classList.add('on'); O.classList.remove('on');
     clearTimeout(bgC); bgC = setTimeout(() => clearBg(O), 1000);
   }, 260);
-  clearTimeout(vidT); vidT = setTimeout(() => armVideo(a), 250);
   for (let k = -3; k <= 3; k++) loadCover(mod(a + k, N));
 }
-/* 中央で止まったカードは、動画があれば再生する */
-function armVideo(i) {
-  if (reduce || i !== act || mode === 'detail') return;
-  const m = W[i].m.find(x => x.v); if (!m) return;
-  const c = cards[i]; if (c.vid) return;
-  const v = document.createElement('video');
-  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = U(m.v);
-  v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
-  c.el.appendChild(v); c.vid = v; v.play().catch(() => {});
+/* 止まったら、その案件の画像・動画を本番サイトのように横へ流す */
+const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, still = 0, last = 0;
+function showStrip(i) {
+  clearStrip(); sIdx = i; sOff = 0; sHold = 1100;
+  sItems = W[i].m.map(m => {
+    const el = document.createElement(m.v ? 'video' : 'img');
+    if (m.v) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'none'; el.poster = U(m.p); el.src = U(m.v); } else { el.alt = ''; el.src = U(m.i); }
+    strip.appendChild(el); return { el, vis: null };
+  });
+  strip.appendChild(document.createElement('b'));
+  strip.classList.remove('cut'); moveStrip(); void strip.offsetWidth; strip.classList.add('on');
 }
-function dropVideo(i) { const c = cards[i]; if (c.vid) { c.vid.pause(); c.vid.removeAttribute('src'); c.vid.load(); c.vid.remove(); c.vid = null; } }
+function clearStrip() { sItems.forEach(o => { if (o.el.tagName === 'VIDEO') { o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } }); sItems = []; strip.textContent = ''; sIdx = -1; }
+let sT;
+function hideStrip(now) { if (sIdx < 0 || !strip.classList.contains('on')) return; strip.classList.toggle('cut', !!now); strip.classList.remove('on'); clearTimeout(sT); sT = setTimeout(() => { if (!strip.classList.contains('on')) clearStrip(); }, now ? 0 : 200); }
+function moveStrip() {
+  const total = sItems.length * cw, view = V ? innerWidth : cw, left = (view - cw) / 2;
+  sItems.forEach((o, k) => {
+    const x = mod(k * cw - sOff + left + cw, total) - cw, vis = x < view && x > -cw;
+    o.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    if (vis !== o.vis) { o.vis = vis; if (o.el.tagName === 'VIDEO') vis ? o.el.play().catch(() => {}) : o.el.pause(); }
+  });
+}
+function stripTick(now) {
+  const dt = Math.min(50, now - last); last = now;
+  const rest = mode === 'ring' && vel === 0 && target === settled && !(drag && dragged && !drag.cross);
+  if (!rest) { still = 0; if (mode === 'ring') hideStrip(); return; }
+  still += dt;
+  if (sIdx !== act || !strip.classList.contains('on')) { if (still > 160 && !reduce) { clearTimeout(sT); showStrip(act); } return; }
+  if (drag && drag.cross) return moveStrip();
+  if (sHold > 0) sHold -= dt; else { sOff += cw / 7500 * dt; }
+  moveStrip();
+}
 
 /* ---------- 操作：ホイール／ドラッグ／キー ---------- */
 function go(n) { settled = n; target = n; }
@@ -428,10 +460,12 @@ let drag = null, dragged = false;
 const axis = e => V ? e.clientY : e.clientX;
 document.querySelector('main').addEventListener('pointerdown', e => {
   if (mode !== 'ring' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  drag = { x: axis(e), t0: target, lx: axis(e), lt: performance.now(), vx: 0 }; dragged = false;
+  drag = { x: axis(e), t0: target, x0: e.clientX, y0: e.clientY, s0: sOff, lx: axis(e), lt: performance.now(), vx: 0 }; dragged = false;
 });
 addEventListener('pointermove', e => {
   if (!drag) return;
+  if (V && !dragged && Math.abs(e.clientX - drag.x0) > 6 && Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0) && strip.classList.contains('on')) { drag.cross = true; dragged = true; }
+  if (drag.cross) { sOff = drag.s0 - (e.clientX - drag.x0); sHold = 900; return; }
   const dx = axis(e) - drag.x;
   if (!dragged && Math.abs(dx) > 6) { dragged = true; stage.classList.add('drag'); }
   if (dragged) {
@@ -441,7 +475,7 @@ addEventListener('pointermove', e => {
 });
 function endDrag() {
   if (!drag) return;
-  if (dragged) { target -= drag.vx * (V ? .3 : .22); snap(); }
+  if (dragged && !drag.cross) { target -= drag.vx * (V ? .3 : .22); snap(); }
   drag = null; stage.classList.remove('drag');
   setTimeout(() => dragged = false, 0);
 }
@@ -478,13 +512,13 @@ function fromCard(F) {
   const c = cards[dIdx].el.getBoundingClientRect();
   return `translate(${c.left - F.left}px,${c.top - F.top}px) scale(${c.width / F.width},${c.height / F.height})`;
 }
-function buildDetail(i) {
+function buildDetail(i, k0 = 0) {
   dIdx = i; const w = W[i];
   $('dTitle').textContent = w.n;
   $('dLink').href = w.u || `${BASE}/works/${w.s}/`; $('dLink').textContent = w.u ? 'サイトを見る' : '詳細を見る';
   $('dDesc').textContent = w.e; fillTags($('dTags'), w);
   media.querySelectorAll('.slide').forEach(s => s.remove());
-  showSlide(0, true);
+  showSlide(k0, true);
   hiddenIdx = i; dirty = true;
 }
 function showSlide(k, instant) {
@@ -514,11 +548,12 @@ media.addEventListener('click', () => { if (!swiped && mode === 'detail' && W[dI
 function openDetail() {
   if (mode !== 'ring') return;
   const i = mod(settled, N);
-  mode = 'detail'; dropVideo(i);
+  const k0 = sIdx === i && sItems.length ? mod(Math.round(sOff / cw), sItems.length) : 0;   // いま中央に見えている1枚から開く
+  mode = 'detail'; hideStrip(true);
   detail.hidden = false;
   const F = placeMedia(); dIdx = i;
   media.style.transition = 'none'; media.style.transform = fromCard(F);
-  buildDetail(i);
+  buildDetail(i, k0);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     media.style.transition = ''; media.style.transform = 'none'; detail.classList.add('on');
   }));
@@ -535,7 +570,6 @@ function closeDetail() {
     detail.hidden = true; hiddenIdx = -1; dirty = true; if (mode === 'closing') mode = 'ring';
     media.querySelectorAll('.slide').forEach(s => { if (s.tagName === 'VIDEO') s.pause(); s.remove(); });
     cards[dIdx].el.focus({ preventScroll: true });
-    vidT = setTimeout(() => armVideo(act), 50);
   }, reduce ? 0 : 740);
 }
 function stepDetail(dir) {
