@@ -45,14 +45,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- ヘッダー ---------- */
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;z-index:70}
 .brand{display:flex;align-items:baseline;gap:12px;color:var(--g);font-weight:500;font-size:14px;letter-spacing:.14em;white-space:nowrap}
-.nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px);font-size:12.5px;letter-spacing:.06em}
-.nav a,.nav button{opacity:.86;transition:opacity .2s,color .2s}
-.nav a:hover,.nav button:hover{opacity:1;color:var(--g)}
-.nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px;opacity:1}
-.nav .cta:hover{color:#04130a;filter:brightness(1.1)}
-@media (max-width:860px){
-  .nav .d{display:none}
-}
+.burger{position:relative;width:44px;height:44px;margin-right:-11px;color:#f3f3f0}
+.burger i{position:absolute;left:11px;right:11px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor;transition:transform .35s var(--ease)}
+.burger i:first-child{transform:translateY(-4px)}
+.burger i:last-child{transform:translateY(4px)}
+.burger:hover{color:var(--g)}
+body.menu .burger i:first-child{transform:rotate(45deg)}
+body.menu .burger i:last-child{transform:rotate(-45deg)}
 
 /* ---------- 3Dリング ---------- */
 .stage-wrap{position:fixed;inset:var(--head) 0 var(--hud) 0;z-index:10;transition:transform 1.3s var(--ease),opacity 1s ease}
@@ -109,7 +108,6 @@ body.v .gauge{display:none}
   .hud h2,.desc,.d-bot h3{font-size:11px}
   .desc.en{font-size:9.5px}
   .brand{font-size:12px}
-  .nav .cta{font-size:11px;padding:8px 14px}
   .index li .t{font-size:13px}
   .count{display:block;position:absolute;right:-10px;top:-12px;padding:12px 10px;font-size:11px;line-height:1.6;pointer-events:auto;letter-spacing:.04em;color:#d6d6d2;font-variant-numeric:tabular-nums}
   .hud h2{padding-right:64px}
@@ -142,20 +140,17 @@ body.v:not(.loading) .hud{transition:none}
 @media (max-width:860px){.d-bot{flex-direction:column;align-items:stretch}.d-ctl a{margin-right:auto}}
 
 /* ---------- 実績一覧（メニュー兼用） ---------- */
-.index{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.95);overflow:auto;padding:calc(var(--head) + 18px) var(--pad) 40px;opacity:0;transition:opacity .35s ease}
+.index{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.97);overflow:hidden;padding-top:var(--head);opacity:0;transition:opacity .35s ease}
 .index[hidden]{display:none}
 .index.on{opacity:1}
-.index-in{max-width:980px;margin:0 auto}
-.index-top{display:flex;justify-content:flex-end;align-items:center;color:var(--mute);margin-bottom:10px}
-.index-top button{width:44px;height:44px;margin-right:-14px;font-size:18px}
-.index-top button:hover{color:var(--g)}
+.index-in{height:100%;overflow:auto;overscroll-behavior:contain;padding:18px max(var(--pad),calc((100vw - 980px) / 2)) 48px}
 .index ol{list-style:none}
 .index li button{display:block;width:100%;text-align:left;padding:11px 0;transition:color .2s,padding .3s var(--ease)}
 .index li button:hover{color:var(--g);padding-left:12px}
-.index li .t{font-size:14.5px;letter-spacing:.03em;line-height:1.5}
-.index nav{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:30px;font-size:13px;letter-spacing:.06em}
+.index li .t{font-size:13px;letter-spacing:.03em;line-height:1.5}
+.index nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(14px,4vw,24px);margin-bottom:22px;font-size:12px;letter-spacing:.06em}
 .index nav a:hover{color:var(--g)}
-.index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:9px 18px;border-radius:99px}
+.index nav .cta{background:var(--g);color:#04130a;font-weight:600;padding:8px 14px;border-radius:99px}
 
 /* ---------- オープニング ---------- */
 /* Safari のバーが起動画面の緑を拾わないように、fixed と background-color は使わない */
@@ -180,10 +175,7 @@ body.v:not(.loading) .hud{transition:none}
 
 <header class="head">
   <a class="brand" href="./">高久保デザイン事務所</a>
-  <nav class="nav" aria-label="サイト内メニュー">
-    <button class="d" type="button" data-open-index>実績</button>
-    <a class="cta" href="https://takakubomasahiro.com/contact/">相談する</a>
-  </nav>
+  <button class="burger" id="burger" type="button" data-open-index aria-label="メニュー" aria-expanded="false" aria-controls="index"><i></i><i></i></button>
 </header>
 
 <main>
@@ -221,14 +213,13 @@ body.v:not(.loading) .hud{transition:none}
 <!-- 実績一覧（スマホではメニュー兼用） -->
 <div class="index" id="index" hidden role="dialog" aria-modal="true" aria-label="実績一覧">
   <div class="index-in">
-    <div class="index-top"><button type="button" id="iClose" aria-label="閉じる">×</button></div>
-    <ol id="iList"></ol>
     <nav aria-label="メニュー">
-      <a href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
-      <a href="https://takakubomasahiro.com/faq/">よくあるご質問</a>
-      <a href="https://takakubomasahiro.com/#talk">まずは話す</a>
       <a class="cta" href="https://takakubomasahiro.com/contact/">相談する</a>
+      <a href="https://takakubomasahiro.com/#talk">まずは話す</a>
+      <a href="https://takakubomasahiro.com/faq/">よくあるご質問</a>
+      <a href="https://online.jittaikengata.com/" target="_blank" rel="noopener">実体験型ストア ↗</a>
     </nav>
+    <ol id="iList"></ol>
   </div>
 </div>
 
@@ -593,11 +584,10 @@ W.forEach((w, i) => {
 function openIndex() {
   if (mode === 'detail') closeDetail();
   if (mode === 'index' || mode === 'intro') return;
-  mode = 'index'; index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); $('iClose').focus({ preventScroll: true });
+  mode = 'index'; index.hidden = false; requestAnimationFrame(() => index.classList.add('on')); document.body.classList.add('menu'); $('burger').setAttribute('aria-expanded', 'true');
 }
-function closeIndex() { if (mode !== 'index') return; mode = 'ring'; index.classList.remove('on'); setTimeout(() => index.hidden = true, 360); }
+function closeIndex() { if (mode !== 'index') return; mode = 'ring'; document.body.classList.remove('menu'); $('burger').setAttribute('aria-expanded', 'false'); index.classList.remove('on'); setTimeout(() => index.hidden = true, 360); }
 document.querySelectorAll('[data-open-index]').forEach(b => b.addEventListener('click', () => mode === 'index' ? closeIndex() : openIndex()));
-$('iClose').addEventListener('click', closeIndex);
 
 /* ---------- オープニング ---------- */
 size(); layout(); requestAnimationFrame(frame);
