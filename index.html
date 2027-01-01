@@ -321,6 +321,8 @@ const W = [
     m:[{i:A+'00.UdRMVoI7_ZpqRq4.webp'},{i:A+'01.DG11C7U1_Z1kARXu.webp'},{i:A+'02.rHgoAF99_20Yfna.webp'},{i:A+'03.CE47WUdG_Z1d2B9a.webp'}] },
   { s:'dr-curecell', n:'Dr.CureCell', e:'医療機関専売サプリ', en:'Supplements sold only through clinics', d:'医療機関専売サプリ「Dr.CureCell」', t:['ロゴ','パッケージ'],
     m:[{i:A+'00.NPbd7DWA_eq0hr.webp'},{i:A+'01.DNJeSYuM_Z1HYlnz.webp'},{i:A+'02.C9qDR9YE_ZcCCDs.webp'},{i:A+'03.D1IOlvgf_2sJNVR.webp'}] },
+  { s:'litherland', n:'Litherland Islands', e:'ドット絵の島をめぐるコミュニティサイト', en:'A community site set on pixel-art islands', d:'ドット絵の島をめぐるコミュニティサイト「Litherland Islands」', t:['Webサイト'], u:'https://takakubom.github.io/litherland-preview/',
+    m:[{v:'media/litherland/top.mp4',p:'media/litherland/top.webp'}] },
   { s:'jushin', n:'住新コーポレーション', e:'不動産商社のロゴ刷新', en:'Logo renewal for a real estate company', d:'不動産商社「住新コーポレーション」刷新', t:['ロゴ'],
     m:[{i:A+'00.BdSOmwh1_ZH5Eio.webp'},{i:A+'02.DeEXrDKN_23gpLr.webp'},{i:A+'04.C9SJ6c3C_Z29OPsL.webp'},{i:A+'05.CwDppDwp_Z1flswA.webp'},{i:A+'07.BsuESW6J_1r48Oz.webp'}] },
   { s:'custom', n:'MY CUSTOM STUDIO', e:'オリジナルTシャツをつくれるオンラインストア', en:'Design and order your own T-shirts online', d:'オリジナルTシャツをつくれるオンラインストア「MY CUSTOM STUDIO」', t:['ECサイト','Webサイト'], u:'https://my-customstudio.com/',
@@ -332,10 +334,10 @@ const W = [
 ];
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
-const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c', 'ishikawa-kazuya'];
+const BG_VIDEO = ['samansa', 'jittaikengata', 'moonmade', 'custom', 'tyny', 'award', 'inoli', 'blacktag', '20cinema', 'root-c', 'ishikawa-kazuya', 'litherland'];
 /* 上下の端の色：背景の色を暗くしたもの（iPhone の時計まわり・下のバーの後ろもこの色になる） */
-const TONE = {'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#2e2700', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
-const BG_DIM = { moonmade: .75, custom: .6, award: .58, 'ga-technologies': .62, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .6, 'inoue-olive': .75, samansa: .84, 'meet-tree': .84 };
+const TONE = {'litherland': '#06264d', 'custom': '#1d1718', '20cinema': '#1b1e1b', 'aooo': '#0e111d', 'award': '#132216', 'b-melo': '#21130b', 'blacktag': '#151715', 'business-leather-factory': '#1c1916', 'dr-curecell': '#242629', 'ga-technologies': '#12102c', 'inoli': '#2f231e', 'inoue-olive': '#20222c', 'ishikawa-kazuya': '#2e2700', 'jittaikengata': '#1f201d', 'jushin': '#2a1d0e', 'meet-tree': '#191e13', 'moonmade': '#2a2622', 'root-c': '#181814', 'samansa': '#1d1f1a', 'tyny': '#1a1611'};
+const BG_DIM = { litherland: .62, moonmade: .75, custom: .6, award: .58, 'ga-technologies': .62, inoli: .78, 'dr-curecell': .68, 'ishikawa-kazuya': .6, 'inoue-olive': .75, samansa: .84, 'meet-tree': .84 };
 
 /* 動画がある実績は、必ず動画を1枚目にする */
 const KEEP = ['root-c'];   // 書いた順のまま出す案件（1枚目を画像にしたいもの）
@@ -425,7 +427,7 @@ W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'butt
 const LINE = {   // 枠の色。その案件の画像やロゴに使われている色（背景で見えるように少し明るくしたものもある）
   samansa: '#c4f500', jittaikengata: '#aaccff', moonmade: '#e4f53f', tyny: '#f0982a', inoli: '#a9dc9a', blacktag: '#ff7a14', '20cinema': '#ffd400',
   'root-c': '#ff2a1a', 'ishikawa-kazuya': '#ffd900', 'b-melo': '#e8b09c', 'business-leather-factory': '#e23b32', 'meet-tree': '#7fb25a', 'inoue-olive': '#b9bdd6',
-  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#000000', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
+  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#000000', litherland: '#ff6a3d', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
 const fr = $('frame'), rand = (a, b) => a + Math.random() * (b - a); let shape = [], fT = 0;
 function rollFrame() {   // 四隅と辺の途中の点を、外側へばらばらにずらした形を2本ぶん作る
   const w = cw, h = cw / RATIO, A = (V ? 8 : 15) * UI, gap = Math.max(44, cw / 7);
