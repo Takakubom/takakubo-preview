@@ -282,7 +282,7 @@ body.opening .hud,body.opening .gauge,body.opening .tabs{opacity:0;transition:no
 })();
 </script>
 
-<script src="works.js?v=2"></script>
+<script src="works.js?v=3"></script>
 <script>
 /* ============================================================
    実績データ：いまの本番サイト（takakubomasahiro.com）の画像・動画をそのまま参照しています。
@@ -302,13 +302,13 @@ const W = [
   { s:'blacktag', n:'BLACKTAG', e:'世界初、EUオーガニック認証の純血統ハモンイベリコ', en:'The first EU organic-certified pure Ibérico ham brand', d:'世界初、EUオーガニック認証取得した純血統ハモンイベリコブランド「BLACKTAG」', t:['ブランディング','トータルクリエイティブ'], x:'https://blacktag.jp/',
     m:[{i:A+'00.KcU6Opse_Z1RWaTx.webp'},{v:'/works/blacktag/loop-01.mp4',p:A+'video-01.nXJtJDYU.webp'},{i:A+'01.C7zRINYK_1B8uhI.webp'},{i:A+'02.B6DUlluu_C6aUq.webp'},{i:A+'05.DudO4XUT_Z1phw6e.webp'}] },
   { s:'20cinema', n:'20分シネマ', e:'ショート映画を劇場で上映する企画', en:'Short films on the big screen', d:'ショート映画を劇場上映する「20分シネマ」', t:['トータルクリエイティブ','ロゴ','Webサイト'], x:'https://20cinema.samansa.com/',
-    m:[{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
+    m:[{v:'media/20cinema/site.mp4',p:'media/20cinema/site.webp'},{i:A+'00.DnNsQDjv_ZqW5M2.webp'},{v:'/works/20cinema/loop-02.mp4',p:A+'video-02.BnZ-ZMNf.webp'},{v:'/works/20cinema/01.mp4',p:A+'video-01.CICzSOWq.webp'},{v:'/works/20cinema/loop-03.mp4',p:A+'video-03.JroHieKq.webp'},{i:A+'02.CHnxUCxs_1bP1zS.webp'},{i:A+'03.DHS7iceQ_28WwUc.webp'}] },
   { s:'root-c', n:'root C', e:'次世代カフェ、スマートコーヒースタンド', en:'A next-generation smart coffee stand', d:'次世代カフェ、スマートコーヒースタンド「root C」', t:['プロモーション','トータルクリエイティブ','Webサイト'], x:'https://rootc.cafe/',
     m:[{i:A+'strip-01.DMT1TAJC_Z3xntj.webp'},{v:'/works/root-c/01.mp4',p:A+'video-01.tqhbRb8D.webp'},{i:A+'00.D5SOrBRz_15auCu.webp'},{i:A+'02.CAaabkb7_2bcXTq.webp'},{i:A+'11.BNLZHv0b_7nXJ3.webp'}] },
   { s:'ishikawa-kazuya', n:'いしかわかずや', e:'SNS総フォロワー40万人のアイデアクリエイター', en:'An idea creator with 400,000 followers', d:'SNS総フォロワー40万人のアイデアクリエイター「いしかわかずや」さん', t:['ロゴ','展示会'],
     m:[{i:A+'00.MlFn98Hv_cTM3p.webp'},{i:A+'03.DVbPsntI_Z16Fn2h.webp'},{v:'/works/ishikawa-kazuya/02.mp4',p:A+'video-01.1MahEDax.webp'},{i:A+'02.CIW0ghxQ_IGEnr.webp'},{i:A+'04.B1wNt2HI_Z10qr5r.webp'}] },
   { s:'tyny', n:'TYNY', e:'10,000+ tiny vintage tees.', en:'Not used. Just timeless.', d:'10,000+ tiny vintage tees.「TYNY」', t:['Webサイト'], u:'https://tyny.life/',
-    m:[{v:'media/tyny/reel.mp4',p:'media/tyny/reel.webp'}] },
+    m:[{v:'media/tyny/reel.mp4',p:'media/tyny/reel.webp'},{i:'media/tyny/polaroid.webp'}] },
   { s:'b-melo', n:'B MELO', e:'弦楽器演奏者用、錆び（サビ）前のハンドケア', en:'Pre-rust hand care for string players', d:'弦楽器演奏者用、錆び（サビ）前のハンドケアブランド「B MELO」', t:['ブランディング','ロゴ','パッケージ'],
     m:[{i:A+'00.DPYGvC5a_ZxlCxP.webp'},{i:A+'01.COuGo2S0_2ne5Ym.webp'},{i:A+'02.vbp6iGDT_20oDVL.webp'},{i:A+'strip-03.NYE0I2EU_Z1RKfVg.webp'}] },
   { s:'business-leather-factory', n:'ビジネスレザーファクトリー', e:'「じぶん色と、出会おう。」渋谷POPUP', en:'“Find your own color.” Shibuya pop-up', d:'ビジネスレザーファクトリー「じぶん色と、出会おう。」渋谷POPUP', t:['キービジュアル','パネル'],
@@ -508,12 +508,12 @@ function setActive(a) {
     bgi ^= 1; const L = bgs[bgi], O = bgs[bgi ^ 1], b = 'media/bg/' + w.s, mv = BG_VIDEO.includes(w.s), dim = BG_DIM[w.s];
     document.documentElement.style.setProperty('--tone', TONE[w.s]); document.querySelector('meta[name=theme-color]').content = TONE[w.s];
     clearBg(L); L.classList.toggle('top', w.s === 'inoli'); L.style.filter = dim ? `brightness(${dim})` : '';
-    const im = new Image(); im.alt = ''; im.src = b + '.webp?v=2'; L.appendChild(im);
+    const im = new Image(); im.alt = ''; im.src = b + '.webp?v=3'; L.appendChild(im);
     if (mv && !reduce) {
       im.style.animation = 'none';
       bgGo = () => {
         if (act !== a || !L.contains(im)) return;
-        const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = PHONE ? SD + 'bg-' + w.s + '.mp4?v=2' : b + '.mp4?v=2';
+        const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = PHONE ? SD + 'bg-' + w.s + '.mp4?v=3' : b + '.mp4?v=3';
         v.addEventListener('playing', () => v.classList.add('ok'), { once: true });
         L.appendChild(v); v.play().catch(() => {});
       };
