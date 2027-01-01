@@ -292,7 +292,7 @@ const BASE = 'https://takakubomasahiro.com';
 const A = '/_astro/';
 const W = [
   { s:'samansa', n:'SAMANSA 公式グッズ', e:'世界中のショート映画配信サービスの公式グッズ', en:'Official goods for a global short-film service', d:'世界中のショート映画を配信する「SAMANSA」公式グッズ', t:['ブランディング','グッズ','ECサイト'], x:'https://shop.samansa.com/',
-    m:[{v:'media/samansa/loop-09-hq.mp4?v=2',p:'media/samansa/video-09.webp?v=2'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
+    m:[{v:'media/samansa/loop-10-hq.mp4',p:'media/samansa/video-10.webp'},{v:'/works/samansa/loop-02-hq.mp4',p:A+'video-02.DHu4kn77.webp'},{v:'/works/samansa/loop-01-hq.mp4',p:A+'video-01.DH3wdC-P.webp'},{v:'/works/samansa/loop-06.mp4',p:A+'video-06.Dxk_rGMu.webp'},{v:'/works/samansa/loop-03-hq.mp4',p:A+'video-03.D0ubkyTw.webp'},{i:A+'00.CwUIDqbT_Z2coajR.webp'},{v:'/works/samansa/loop-05-hq.mp4',p:A+'video-05.DAPDAl8i.webp'}] },
   { s:'jittaikengata', n:'実体験型ストア', e:'新しい購買体験を提案するストア', en:'A store proposing a new way to shop', d:'新しい購買体験を提案する「実体験型ストア」', t:['企画','店舗デザイン','ECサイト'], x:'https://online.jittaikengata.com/',
     m:[{i:A+'00.CyRaZFG6_Z1FjVrU.webp'},{v:'/works/jittaikengata/loop-salon.mp4',p:A+'video-salon.CRDDc-ss.webp'},{v:'/works/jittaikengata/loop-welcome-loop.mp4',p:A+'video-welcome.XBqpGno0.webp'},{v:'/works/jittaikengata/loop-pc-sp-tour2.mp4',p:A+'cover.Q6ueySm_.webp'},{i:A+'01.C4VC35Wo_NbLmv.webp'}] },
   { s:'moonmade', n:'MOON MADE', e:'Tシャツにまつわるクリエイションカンパニー', en:'A creative company devoted to T-shirts', d:'Tシャツにまつわるクリエイションカンパニー「MOON MADE」', t:['Webサイト'], u:'https://moonmade.jp/',
@@ -526,10 +526,9 @@ function setActive(a) {
   for (let k = -3; k <= 3; k++) loadCover(mod(a + k, N));
 }
 /* 止まったら、その案件の画像・動画を本番サイトのように横へ流す */
-const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, sGl = null, last = 0;
-const REST = 2800, GLIDE = 1000;   // 1枚を真ん中で見せる時間／次へ送る時間（ミリ秒）
+const strip = $('strip'); let sIdx = -1, sItems = [], sOff = 0, sHold = 0, sRamp = 0, last = 0;
 function showStrip(i) {
-  clearStrip(); sIdx = i; sOff = 0; sHold = REST; sGl = null;
+  clearStrip(); sIdx = i; sOff = 0; sHold = 0; sRamp = 0;
   const n = W[i].m.length, reps = V && n > 1 ? Math.max(1, Math.ceil((innerWidth + cw + 4) / (n * cw))) : 1;   // 横に広い画面で帯が途切れないように、足りない分はくり返す
   sItems = Array.from({ length: n * reps }, (_, k) => W[i].m[k % n]).map((m, k) => {
     const el = document.createElement(m.v ? 'video' : 'img');
@@ -563,12 +562,7 @@ function stripTick(now) {
   if (!rest) { if (mode === 'ring') hideStrip(); return; }
   if (sIdx !== act || !strip.classList.contains('on')) { if (!reduce) { clearTimeout(sT); showStrip(act); } return; }
   if (drag && drag.cross) return moveStrip();
-  if (sHold > 0) sHold -= dt;   // 1枚ずつ真ん中で止めて見せ、すっと次へ送る
-  else if (sItems.length > 1) {
-    if (!sGl) { const k = sOff / cw, off = Math.abs(k - Math.round(k)) > .01, to = off ? (sBack ? Math.floor(k) : Math.ceil(k)) : Math.round(k) + 1; sGl = { a: sOff, b: to * cw, t: 0, d: off ? 450 : GLIDE }; }
-    sGl.t += dt; const p = Math.min(1, sGl.t / sGl.d), e = sGl.d < GLIDE ? 1 - Math.pow(1 - p, 3) : p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    sOff = sGl.a + (sGl.b - sGl.a) * e; if (p >= 1) { sGl = null; sHold = REST; }
-  }
+  if (sHold > 0) sHold -= dt; else { sRamp = Math.min(1, sRamp + dt / 350); sOff += cw / 7500 * dt * sRamp; }   // 止まらずに、ゆっくり流し続ける（1枚ずつ止める動きは試して不採用）
   moveStrip();
 }
 
@@ -587,7 +581,7 @@ addEventListener('wheel', e => {
   clearTimeout(snapT); snapT = setTimeout(snap, 150);
 }, { passive: false });
 
-let drag = null, dragged = false, sBack = false;
+let drag = null, dragged = false;
 const axis = e => V ? e.clientY : e.clientX;
 document.querySelector('main').addEventListener('pointerdown', e => {
   if (mode !== 'ring' || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -596,7 +590,7 @@ document.querySelector('main').addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   if (!drag) return;
   if (V && !dragged && Math.abs(e.clientX - drag.x0) > 6 && Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0) && strip.classList.contains('on') && sItems.length > 1) { drag.cross = true; dragged = true; }
-  if (drag.cross) { sOff = drag.s0 - (e.clientX - drag.x0); sBack = e.clientX > drag.x0; sHold = 60; sGl = null; return; }
+  if (drag.cross) { sOff = drag.s0 - (e.clientX - drag.x0); sHold = 250; sRamp = 0; return; }
   const dx = axis(e) - drag.x;
   if (!dragged && Math.abs(dx) > 6) { dragged = true; stage.classList.add('drag'); }
   if (dragged) {
