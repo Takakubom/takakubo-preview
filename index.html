@@ -552,7 +552,7 @@ function moveStrip() {
   const total = sItems.length * cw, view = V ? innerWidth : cw, left = (view - cw) / 2;
   sItems.forEach((o, k) => {
     const x = mod(k * cw - sOff + left + cw + 2, total) - cw - 2, vis = x < view && x > -cw - 2;
-    o.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    o.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; o.el.style.zIndex = Math.round(x / cw) + 20;   // つなぎ目の2pxの重なりは、いつも右の1枚を上にする
     const on = vis && Math.min(x + cw, view) - Math.max(x, 0) > cw * .14;   // 端に少し見えているだけのときは再生しない
     if (on !== o.vis) { o.vis = on; if (o.el.tagName === 'VIDEO') on ? o.el.play().catch(() => {}) : o.el.pause(); }
   });
@@ -745,7 +745,7 @@ const STILLS = 34, CLIPS = 7;   // media/open/ の写真と動画の数
   const BIG = 1.24, T = { duration: 1050, fill: 'both' }, pop = 'cubic-bezier(.1,.8,.2,1)', settle = 'cubic-bezier(.5,0,.12,1)';
   // 縮むのは真ん中の1枚だけ。両隣は元の大きさのまま、その下に置いておく
   const one = sItems[0].el, base = one.style.transform, at = k => `${base} scale(${k})`, rest = sItems.slice(1).map(o => o.el);
-  strip.style.overflow = 'visible'; one.style.zIndex = 1; if (!V) rest.forEach(e => e.style.visibility = 'hidden');
+  strip.style.overflow = 'visible'; one.style.zIndex = 99; if (!V) rest.forEach(e => e.style.visibility = 'hidden');
   box.animate([{ clipPath: hole(BIG * .9), easing: pop }, { clipPath: hole(BIG), offset: .2, easing: settle }, { clipPath: hole(1) }], T);
   one.animate([{ transform: at(BIG * .9), filter: 'blur(16px) brightness(1.2)', easing: pop }, { transform: at(BIG), filter: 'blur(12px) brightness(1.12)', offset: .2, easing: settle }, { transform: at(1), filter: 'blur(0px) brightness(1)' }], { duration: T.duration });
   await pile.animate([{ filter: 'blur(0px) brightness(1)', opacity: 1, offset: 0 }, { filter: 'blur(3px) brightness(.92)', opacity: 1, offset: .22, easing: 'cubic-bezier(.4,0,.3,1)' }, { filter: 'blur(22px) brightness(.45)', opacity: 0, offset: .8 }, { filter: 'blur(22px) brightness(.45)', opacity: 0 }], T).finished;
