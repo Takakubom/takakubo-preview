@@ -330,7 +330,7 @@ const W = [
   { s:'ga-technologies', n:'GA technologies', e:'不動産テック企業の部門表彰式', en:'Awards ceremony for a real estate tech company', d:'不動産テック「GA technologies」部門表彰式', t:['キービジュアル','Tシャツ','トロフィー'],
     m:[{i:A+'00.D4cEcrlx_hpgKy.webp'},{i:A+'01.WKdtNyWw_ZlK5XQ.webp'},{i:A+'03.DtnIftzN_1zPkDH.webp'},{i:A+'04.DwNVPIdz_Z1KgOIG.webp'}] },
   { s:'award', n:'SAMANSA AWARD 2026', e:'ショート映画の祭典', en:'An annual short-film award', d:'ショート映画の祭典「SAMANSA AWARD 2026」', t:['Webサイト'], u:'https://shortfilmawards.samansa-campaign.com/',
-    m:[{v:'media/award/walk.mp4?v=2',p:'media/award/walk.webp?v=2'}] },
+    m:[{v:'media/award/start.mp4?v=2',p:'media/award/start.webp?v=2'}] },
 ];
 
 /* 背景：文字・ロゴなしの素材（media/bg/）。動画があるものは mp4、ほかは画像。数字は明るさ */
@@ -425,9 +425,9 @@ W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'butt
 
 /* ---------- 真ん中の枠 ---------- */
 const LINE = {   // 枠の色。その案件の画像やロゴに使われている色（背景で見えるように少し明るくしたものもある）
-  samansa: '#c4f500', jittaikengata: '#aaccff', moonmade: '#e4f53f', tyny: '#f0982a', inoli: '#a9dc9a', blacktag: '#ff7a14', '20cinema': '#ffd400',
-  'root-c': '#ff2a1a', 'ishikawa-kazuya': '#ffd900', 'b-melo': '#e8b09c', 'business-leather-factory': '#e23b32', 'meet-tree': '#7fb25a', 'inoue-olive': '#b9bdd6',
-  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#d99a3a', custom: '#000000', litherland: '#ff6a3d', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
+  samansa: '#c4f500', jittaikengata: '#aaccff', moonmade: '#e4f53f', tyny: '#f0982a', inoli: '#a9dc9a', blacktag: '#000000', '20cinema': '#ffd400',
+  'root-c': '#ff2a1a', 'ishikawa-kazuya': '#ffd900', 'b-melo': '#ffffff', 'business-leather-factory': '#e23b32', 'meet-tree': '#d2bfab', 'inoue-olive': '#b9bdd6',
+  aooo: '#2f4dff', 'dr-curecell': '#f2f2f2', jushin: '#a8a8a8', custom: '#000000', litherland: '#2f9bff', 'ga-technologies': '#4b45ff', award: '#35c9d9' };
 const fr = $('frame'), rand = (a, b) => a + Math.random() * (b - a); let shape = [], fT = 0;
 function rollFrame() {   // 四隅と辺の途中の点を、外側へばらばらにずらした形を2本ぶん作る
   const w = cw, h = cw / RATIO, A = (V ? 8 : 15) * UI, gap = Math.max(44, cw / 7);
